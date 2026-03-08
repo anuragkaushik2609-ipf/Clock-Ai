@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>AIR Hunter</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════ */
+:root {
+  --bg: #f0f2f8;
+  --s1: #ffffff;
+  --s2: #f5f7fc;
+  --s3: #eaecf4;
+  --b1: #dde1f0;
+  --b2: #c8cde0;
+  --b3: #b0b7d0;
+  --ap: #2e7bff;
+  --ap2: #1a65e0;
+  --ag: #08b882;
+  --ag2: #07a272;
+  --ar: #f03358;
+  --ar2: #d82248;
+  --ay: #e6a800;
+  --am: #7c5ce8;
+  --txt: #0f1630;
+  --txt2: #3d4a72;
+  --txt3: #8590b0;
+  --fh: 'Outfit', sans-serif;
+  --fm: 'JetBrains Mono', monospace;
+  --nav: 62px;
+  --head: 56px;
+  --r: 16px;
+  --glow-p: rgba(91,155,255,.18);
+  --glow-g: rgba(16,212,154,.14);
+  --glow-r: rgba(255,92,122,.14);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:var(--fh);min-height:100vh;
+  overflow-x:hidden;
+  padding-bottom:calc(var(--nav) + 10px);
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -5%, rgba(46,123,255,.06) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(124,92,232,.05) 0%, transparent 50%),
+    radial-gradient(ellipse 45% 35% at 55% 55%, rgba(8,184,130,.03) 0%, transparent 60%);
+}
+input,select,textarea,button{font-family:var(--fh);outline:none;border:none;}
+button{cursor:pointer;-webkit-appearance:none;}
+
+/* ═══════════════════════════════════
+   HEADER
+═══════════════════════════════════ */
+.header{
+  position:sticky;top:0;z-index:60;
+  height:var(--head);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(0,0,0,.08);
+}
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-icon{
+  width:36px;height:36px;border-radius:12px;
+  background:linear-gradient(135deg,var(--ap),var(--am));
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:900;color:#fff;letter-spacing:-1px;
+  box-shadow:0 4px 14px rgba(91,155,255,.3);
+}
+.logo-text{font-size:17px;font-weight:800;letter-spacing:-.5px}
+.logo-text span{color:var(--ap)}
+.logo-sub{font-size:9px;color:var(--txt3);font-family:var(--fm);letter-spacing:2px;margin-top:1px}
+.streak-pill{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,194,51,.1);border:1px solid rgba(255,194,51,.22);
+  border-radius:20px;padding:6px 12px;
+}
+.streak-pill span{font-size:13px;font-weight:700;color:var(--ay);font-family:var(--fm)}
+
+/* ═══════════════════════════════════
+   BOTTOM NAV
+═══════════════════════════════════ */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  height:var(--nav);
+  background:rgba(255,255,255,.97);
+  backdrop-filter:blur(24px);
+  border-top:1px solid rgba(0,0,0,.08);
+  display:flex;align-items:stretch;
+}
+.bn{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;
+  color:var(--txt3);font-size:8.5px;font-weight:600;
+  font-family:var(--fm);letter-spacing:.3px;
+  background:none;border:none;transition:color .2s;
+  padding:0;
+}
+.bn .ic{font-size:19px;line-height:1;transition:transform .2s}
+.bn.on{color:var(--ap)}
+.bn.on .ic{transform:translateY(-2px);filter:drop-shadow(0 3px 10px rgba(91,155,255,.55))}
+
+/* ═══════════════════════════════════
+   PAGES
+═══════════════════════════════════ */
+.page{display:none;padding:18px 16px 8px;position:relative;z-index:1;min-height:calc(100vh - var(--head) - var(--nav))}
+.page.on{display:block;animation:fadeUp .22s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════════ */
+.pg-title{font-size:25px;font-weight:800;letter-spacing:-.8px;margin-bottom:18px;line-height:1.2}
+.pg-title em{font-style:normal;
+  background:linear-gradient(90deg,var(--ap),var(--am));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.section-label{
+  font-size:10px;font-family:var(--fm);letter-spacing:2px;
+  color:var(--txt3);margin-bottom:10px;display:block;
+}
+
+/* ═══════════════════════════════════
+   CARDS
+═══════════════════════════════════ */
+.card{
+  background:var(--s1);
+  border:1px solid rgba(0,0,0,.08);
+  border-radius:var(--r);
+  overflow:hidden;margin-bottom:14px;
+  box-shadow:0 2px 16px rgba(0,0,0,.25);
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 16px;border-bottom:1px solid rgba(0,0,0,.06);
+  background:rgba(0,0,0,.02);
+}
+.card-title{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt2);font-family:var(--fm)}
+.card-body{padding:14px 16px}
+
+/* ═══════════════════════════════════
+   STAT GRID
+═══════════════════════════════════ */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.sc{
+  background:var(--s1);
+  border:1px solid rgba(0,0,0,.08);
+  border-radius:var(--r);padding:16px 14px 14px;
+  position:relative;overflow:hidden;
+  box-shadow:0 2px 12px rgba(0,0,0,.2);
+}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.07),transparent)}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2.5px;border-radius:0 0 var(--r) var(--r)}
+.sc.p::after{background:linear-gradient(90deg,var(--ap),transparent)}
+.sc.g::after{background:linear-gradient(90deg,var(--ag),transparent)}
+.sc.r::after{background:linear-gradient(90deg,var(--ar),transparent)}
+.sc.y::after{background:linear-gradient(90deg,var(--ay),transparent)}
+.sc.v::after{background:linear-gradient(90deg,var(--am),transparent)}
+.sc-label{font-size:9px;letter-spacing:1.5px;color:var(--txt3);font-family:var(--fm);margin-bottom:8px;display:block}
+.sc-val{font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1}
+.sc.p .sc-val{color:var(--ap)}
+.sc.g .sc-val{color:var(--ag)}
+.sc.r .sc-val{color:var(--ar)}
+.sc.y .sc-val{color:var(--ay)}
+.sc.v .sc-val{color:var(--am)}
+.sc-hint{font-size:10px;color:var(--txt3);margin-top:5px;display:block;font-family:var(--fm)}
+
+/* ═══════════════════════════════════
+   SUBJECT CHIPS
+═══════════════════════════════════ */
+.chips{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex-shrink:0;padding:8px 20px;border-radius:30px;
+  font-size:13px;font-weight:600;cursor:pointer;
+  border:1px solid rgba(0,0,0,.1);color:var(--txt3);
+  background:var(--s1);transition:all .18s;
+}
+.chip.p.on{background:rgba(91,155,255,.14);color:var(--ap);border-color:rgba(91,155,255,.35);box-shadow:0 2px 12px rgba(91,155,255,.12)}
+.chip.g.on{background:rgba(16,212,154,.1);color:var(--ag);border-color:rgba(16,212,154,.3)}
+.chip.r.on{background:rgba(255,92,122,.1);color:var(--ar);border-color:rgba(255,92,122,.3)}
+
+/* ═══════════════════════════════════
+   CHAPTER LIST ITEMS
+═══════════════════════════════════ */
+.ch-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--s2);border-radius:14px;
+  padding:14px 15px;margin-bottom:8px;
+  border:1px solid rgba(0,0,0,.05);
+  cursor:pointer;transition:all .18s;position:relative;overflow:hidden;
+}
+.ch-item:active{transform:scale(.99);border-color:var(--b2)}
+.ch-item:hover{background:var(--s3);border-color:rgba(0,0,0,.1)}
+.ch-item::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  border-radius:3px 0 0 3px;
+}
+.ch-item.p::before{background:linear-gradient(180deg,var(--ap),rgba(91,155,255,.3))}
+.ch-item.g::before{background:linear-gradient(180deg,var(--ag),rgba(16,212,154,.3))}
+.ch-item.r::before{background:linear-gradient(180deg,var(--ar),rgba(255,92,122,.3))}
+.ch-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ch-info{flex:1;min-width:0}
+.ch-name{font-size:14px;font-weight:600;margin-bottom:3px}
+.ch-meta{font-size:10px;color:var(--txt3);font-family:var(--fm)}
+.ch-prog-wrap{width:50px}
+.ch-prog-num{font-size:11px;font-weight:700;font-family:var(--fm);text-align:right;margin-bottom:4px}
+.ch-prog-bar{height:4px;background:rgba(0,0,0,.07);border-radius:2px}
+.ch-prog-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.ch-arrow{font-size:16px;color:var(--txt3);flex-shrink:0}
+
+/* ═══════════════════════════════════
+   CHAPTER DETAIL PAGE
+═══════════════════════════════════ */
+#page-chapter{
+  display:none;padding:0;
+  position:fixed;inset:0;z-index:150;
+  background:var(--bg);overflow-y:auto;
+}
+#page-chapter.on{display:block;animation:slideInRight .22s ease}
+@keyframes slideInRight{from{transform:translateX(30px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+.chap-header{
+  position:sticky;top:0;z-index:10;
+  background:rgba(240,242,248,.95);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(0,0,0,.08);
+  padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+}
+.back-btn{
+  width:38px;height:38px;border-radius:11px;
+  background:var(--s2);border:1px solid rgba(0,0,0,.1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;cursor:pointer;color:var(--txt);
+  transition:all .15s;
+}
+.back-btn:active{background:var(--s3);border-color:rgba(0,0,0,.15)}
+.chap-header-info{flex:1;min-width:0}
+.chap-header-name{font-size:17px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chap-header-sub{font-size:11px;color:var(--txt3);font-family:var(--fm);margin-top:2px}
+.chap-body{padding:18px}
+
+.target-box{background:var(--s2);border:1px solid rgba(0,0,0,.08);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.target-box-title{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--txt2);margin-bottom:12px;text-transform:uppercase;font-family:var(--fm)}
+.target-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.target-inp{flex:1;background:var(--s3);border:1px solid var(--b2);color:var(--txt);padding:10px 14px;border-radius:11px;font-size:15px;font-weight:600;transition:border-color .15s}
+.target-inp:focus{border-color:var(--ap)}
+.target-inp::placeholder{color:var(--txt3)}
+.target-save{background:var(--ap);color:#fff;border:none;padding:10px 18px;border-radius:11px;font-size:13px;font-weight:700;transition:all .15s;white-space:nowrap}
+.target-save:active{background:var(--ap2)}
+.target-display{display:flex;align-items:center;justify-content:space-between;background:rgba(91,155,255,.08);border:1px solid rgba(91,155,255,.18);border-radius:11px;padding:12px 14px}
+.target-display-text{font-size:13px;font-weight:600;color:var(--ap)}
+.target-display-edit{font-size:11px;color:var(--txt3);font-family:var(--fm);cursor:pointer;text-decoration:underline}
+
+.progress-ring-wrap{display:flex;align-items:center;gap:16px;background:var(--s2);border-radius:var(--r);padding:16px;margin-bottom:16px;border:1px solid rgba(0,0,0,.06)}
+.ring-svg{flex-shrink:0}
+.ring-info{flex:1}
+.ring-pct{font-size:28px;font-weight:800;letter-spacing:-1px}
+.ring-label{font-size:11px;color:var(--txt3);font-family:var(--fm);margin-top:2px}
+.ring-fraction{font-size:13px;color:var(--txt2);margin-top:6px;font-weight:600}
+
+.subtopic-item{display:flex;align-items:flex-start;gap:12px;background:var(--s2);border-radius:12px;padding:13px 14px;margin-bottom:8px;border:1px solid rgba(0,0,0,.05);cursor:pointer;transition:all .15s}
+.subtopic-item:active{border-color:var(--b2)}
+.subtopic-item.done{opacity:.55}
+.sub-check{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--b2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .15s;margin-top:1px}
+.subtopic-item.done .sub-check{background:var(--ag);border-color:var(--ag)}
+.sub-info{flex:1;min-width:0}
+.sub-name{font-size:14px;font-weight:600;line-height:1.4}
+.subtopic-item.done .sub-name{text-decoration:line-through;color:var(--txt3)}
+.add-subtopic-row{display:flex;gap:8px;margin-top:10px;margin-bottom:8px}
+.sub-inp{flex:1;background:var(--s2);border:1px solid var(--b2);color:var(--txt);padding:10px 14px;border-radius:11px;font-size:14px}
+.sub-inp:focus{border-color:var(--ap)}
+.sub-inp::placeholder{color:var(--txt3)}
+.sub-add-btn{background:var(--ap);color:#fff;border:none;padding:10px 16px;border-radius:11px;font-size:14px;font-weight:700}
+.sub-add-btn:active{background:var(--ap2)}
+
+/* ═══════════════════════════════════
+   PBAR
+═══════════════════════════════════ */
+.pbar-row{display:grid;grid-template-columns:72px 1fr 38px;align-items:center;gap:8px;margin-bottom:10px}
+.pbar-label{font-size:10px;font-family:var(--fm);color:var(--txt3)}
+.pbar-track{height:6px;background:rgba(0,0,0,.07);border-radius:3px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.pbar-val{font-size:10px;font-family:var(--fm);font-weight:700;text-align:right}
+
+/* ═══════════════════════════════════
+   TASK ITEMS
+═══════════════════════════════════ */
+.task-item{display:flex;align-items:center;gap:10px;padding:13px 15px;background:var(--s2);border-radius:13px;margin-bottom:8px;cursor:pointer;border:1px solid rgba(0,0,0,.05);transition:all .15s}
+.task-item:active{border-color:var(--b2);transform:scale(.99)}
+.task-check{width:21px;height:21px;border-radius:6px;border:1.5px solid var(--b2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .15s}
+.task-item.done .task-check{background:var(--ap);border-color:var(--ap)}
+.task-item.done .task-name{text-decoration:line-through;color:var(--txt3)}
+.task-name{font-size:14px;font-weight:600;flex:1}
+.task-subj{font-size:10px;color:var(--txt3);font-family:var(--fm);flex-shrink:0}
+.task-del{background:none;color:var(--txt3);font-size:18px;flex-shrink:0;opacity:.4}
+
+/* ═══════════════════════════════════
+   BACKLOG
+═══════════════════════════════════ */
+.bl-item{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--s2);border-radius:13px;margin-bottom:8px;border-left:3px solid;border-top:1px solid rgba(0,0,0,.06);border-right:1px solid rgba(0,0,0,.06);border-bottom:1px solid rgba(0,0,0,.06)}
+.bl-item.high{border-left-color:var(--ar)}
+.bl-item.med{border-left-color:var(--ay)}
+.bl-item.low{border-left-color:var(--ag)}
+.bl-text{flex:1;font-size:13px;font-weight:600}
+.bl-due{font-size:10px;color:var(--txt3);font-family:var(--fm);flex-shrink:0}
+.bl-del{background:none;color:var(--txt3);font-size:18px;opacity:.4}
+
+/* ═══════════════════════════════════
+   FORMULA & NOTES
+═══════════════════════════════════ */
+.formula-card{background:var(--s2);border-radius:14px;padding:14px 16px;margin-bottom:8px;border:1px solid rgba(0,0,0,.06);position:relative;transition:border-color .15s}
+.formula-card:hover{border-color:rgba(0,0,0,.12)}
+.formula-name{font-size:9px;letter-spacing:1.5px;color:var(--txt3);font-family:var(--fm);margin-bottom:7px}
+.formula-eq{font-size:18px;font-weight:700;color:var(--txt)}
+.fdel,.ndel{position:absolute;top:12px;right:12px;background:none;color:var(--txt3);font-size:18px;opacity:.35;transition:opacity .15s}
+.fdel:hover,.ndel:hover{opacity:.7}
+
+.note-card{background:var(--s2);border-radius:14px;padding:14px 16px 13px;margin-bottom:10px;border:1px solid rgba(0,0,0,.06);border-top:2.5px solid;position:relative}
+.note-card.p{border-top-color:var(--ap)}
+.note-card.g{border-top-color:var(--ag)}
+.note-card.r{border-top-color:var(--ar)}
+.note-tag{font-size:9px;letter-spacing:1.5px;color:var(--txt3);font-family:var(--fm);margin-bottom:6px}
+.note-title{font-size:15px;font-weight:700;margin-bottom:5px}
+.note-body{font-size:12px;color:var(--txt2);line-height:1.7}
+
+/* ═══════════════════════════════════
+   MOCK
+═══════════════════════════════════ */
+.mock-row{display:flex;align-items:center;gap:12px;padding:13px 15px;background:var(--s2);border-radius:13px;margin-bottom:8px;border:1px solid rgba(0,0,0,.05)}
+.mock-score{font-family:var(--fm);font-size:22px;font-weight:700;min-width:44px}
+.mock-info{flex:1;min-width:0}
+.mock-name{font-size:13px;font-weight:700}
+.mock-meta{font-size:10px;color:var(--txt3);font-family:var(--fm);margin-top:2px}
+.mock-del{background:none;color:var(--txt3);font-size:18px;opacity:.4}
+
+/* ═══════════════════════════════════
+   REVISION
+═══════════════════════════════════ */
+.rev-item{display:flex;align-items:center;gap:10px;padding:13px 15px;background:var(--s2);border-radius:13px;margin-bottom:8px;border:1px solid rgba(0,0,0,.05)}
+.rev-main{flex:1;min-width:0}
+.rev-name{font-size:14px;font-weight:600}
+.rev-meta{font-size:10px;color:var(--txt3);font-family:var(--fm);margin-top:2px}
+.rev-btn{background:var(--s3);border:1px solid var(--b2);color:var(--txt);padding:7px 13px;border-radius:9px;font-size:12px;font-weight:700;flex-shrink:0;transition:all .15s}
+.rev-btn.done{background:rgba(16,212,154,.1);border-color:rgba(16,212,154,.3);color:var(--ag)}
+.rev-del{background:none;color:var(--txt3);font-size:18px;opacity:.4;flex-shrink:0}
+
+/* ═══════════════════════════════════
+   TIMER
+═══════════════════════════════════ */
+.timer-face{font-family:var(--fm);font-size:62px;font-weight:700;letter-spacing:3px;text-align:center;padding:24px 0 16px;color:var(--ag);text-shadow:0 0 40px rgba(16,212,154,.2);transition:color .3s,text-shadow .3s}
+.timer-face.warn{color:var(--ar);text-shadow:0 0 40px rgba(255,92,122,.25)}
+.timer-btns{display:flex;gap:8px;justify-content:center;padding:0 0 16px}
+.timer-presets{display:flex;gap:6px;justify-content:center;padding:0 16px 16px;flex-wrap:wrap}
+
+/* ═══════════════════════════════════
+   STREAK
+═══════════════════════════════════ */
+.streak-row{display:flex;gap:6px;flex-wrap:wrap}
+.sday{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--fm);font-weight:700}
+.sday.done{background:rgba(91,155,255,.16);color:var(--ap);border:1px solid rgba(91,155,255,.28)}
+.sday.today{background:var(--ap);color:#fff;box-shadow:0 2px 14px rgba(91,155,255,.45)}
+.sday.miss{background:var(--s2);color:var(--txt2);border:1px solid rgba(0,0,0,.06)}
+
+/* ═══════════════════════════════════
+   BUTTONS
+═══════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all .18s;-webkit-appearance:none}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--ap);color:#fff;box-shadow:0 4px 16px rgba(91,155,255,.28)}
+.btn-p:active{background:var(--ap2)}
+.btn-g{background:var(--ag);color:#000;box-shadow:0 4px 14px rgba(16,212,154,.22)}
+.btn-g:active{background:var(--ag2)}
+.btn-r{background:rgba(255,92,122,.14);color:var(--ar);border:1px solid rgba(255,92,122,.28)}
+.btn-o{background:rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.12);color:var(--txt)}
+.btn-o:hover{background:rgba(0,0,0,.06)}
+.btn-y{background:rgba(255,194,51,.13);color:var(--ay);border:1px solid rgba(255,194,51,.28)}
+.btn-v{background:linear-gradient(135deg,var(--ap),var(--am));color:#fff;box-shadow:0 4px 18px rgba(91,155,255,.3)}
+.btn-sm{padding:8px 16px;font-size:13px;border-radius:10px}
+.btn-xs{padding:5px 11px;font-size:12px;border-radius:8px}
+.btn-full{width:100%}
+
+/* ═══════════════════════════════════
+   INPUTS
+═══════════════════════════════════ */
+.ig{margin-bottom:14px}
+.il{display:block;font-size:10px;font-family:var(--fm);color:var(--txt3);letter-spacing:1px;margin-bottom:5px}
+.ii,.is,.it{width:100%;background:var(--s2);border:1px solid rgba(0,0,0,.1);color:var(--txt);padding:12px 14px;border-radius:12px;font-size:14px;font-weight:500;transition:all .18s;-webkit-appearance:none}
+.ii:focus,.is:focus,.it:focus{border-color:var(--ap);background:var(--s3);box-shadow:0 0 0 3px rgba(91,155,255,.12)}
+.ii::placeholder,.it::placeholder{color:var(--txt3)}
+.it{resize:vertical;min-height:80px;line-height:1.6}
+.is{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23525e7a' d='M5 6L0 0h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+
+/* ═══════════════════════════════════
+   BADGE
+═══════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;font-size:9px;font-family:var(--fm);font-weight:700;padding:3px 8px;border-radius:5px;letter-spacing:.5px}
+.badge.p{background:rgba(91,155,255,.14);color:var(--ap)}
+.badge.g{background:rgba(16,212,154,.12);color:var(--ag)}
+.badge.r{background:rgba(255,92,122,.12);color:var(--ar)}
+.badge.y{background:rgba(255,194,51,.12);color:var(--ay)}
+.badge.high{background:rgba(255,92,122,.13);color:var(--ar)}
+.badge.med{background:rgba(255,194,51,.12);color:var(--ay)}
+.badge.low{background:rgba(16,212,154,.1);color:var(--ag)}
+
+/* ═══════════════════════════════════
+   MODAL
+═══════════════════════════════════ */
+.overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);align-items:flex-end;backdrop-filter:blur(6px)}
+.overlay.on{display:flex;animation:fdIn .18s ease}
+@keyframes fdIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--s1);width:100%;max-width:520px;margin:0 auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;animation:slUp .22s ease;border:1px solid rgba(0,0,0,.1);border-bottom:none;box-shadow:0 -8px 40px rgba(0,0,0,.5)}
+@keyframes slUp{from{transform:translateY(30px)}to{transform:translateY(0)}}
+.modal-bar{width:36px;height:4px;background:rgba(0,0,0,.09);border-radius:2px;margin:0 auto 18px}
+.modal-title{font-size:19px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--txt3);margin-bottom:18px;font-family:var(--fm)}
+.modal-close{float:right;background:none;color:var(--txt3);font-size:22px;cursor:pointer;margin:-4px -4px 0 0}
+
+/* ═══════════════════════════════════
+   FAB
+═══════════════════════════════════ */
+.fab{position:fixed;bottom:calc(var(--nav) + 14px);right:16px;width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--ap),var(--am));border:none;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(91,155,255,.4);z-index:90;color:#fff;font-weight:300;transition:transform .15s}
+.fab:active{transform:scale(.92)}
+.fab.hide{display:none}
+
+/* ═══════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════ */
+.empty{text-align:center;padding:32px 16px;color:var(--txt3)}
+.empty-icon{font-size:38px;display:block;margin-bottom:8px;opacity:.6}
+.empty-text{font-size:12px;font-family:var(--fm)}
+
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:rgba(0,0,0,.07);border-radius:2px}
+::-webkit-scrollbar-track{background:transparent}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;margin-top:6px}
+
+/* ═══════════════════════════════════
+   TEST ENGINE STYLES
+═══════════════════════════════════ */
+.subject-selector{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.subj-card{background:var(--s2);border:1.5px solid rgba(0,0,0,.1);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .18s}
+.subj-card:hover{border-color:rgba(0,0,0,.15);background:var(--s3);border-color:rgba(0,0,0,.15)}
+.subj-card .subj-icon{font-size:26px;display:block;margin-bottom:6px}
+.subj-card .subj-name{font-size:12px;font-weight:700}
+.subj-card.sel-p{border-color:var(--ap);background:rgba(91,155,255,.1);box-shadow:0 2px 14px rgba(91,155,255,.12)}
+.subj-card.sel-g{border-color:var(--ag);background:rgba(16,212,154,.08)}
+.subj-card.sel-r{border-color:var(--ar);background:rgba(255,92,122,.08)}
+.full-mock-card{background:var(--s2);border:1.5px solid rgba(0,0,0,.1);border-radius:14px;padding:14px 16px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:12px;margin-top:8px}
+.full-mock-card:hover{border-color:rgba(0,0,0,.15);background:var(--s3);border-color:rgba(0,0,0,.15)}
+.full-mock-card.sel{border-color:var(--am);background:rgba(184,158,255,.08)}
+.full-mock-card .fmc-icon{font-size:26px}
+.full-mock-card .fmc-info .fmc-title{font-size:14px;font-weight:700}
+.full-mock-card .fmc-info .fmc-sub{font-size:11px;color:var(--txt3);font-family:var(--fm);margin-top:2px}
+.chapter-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.ch-chip{padding:7px 14px;border-radius:25px;font-size:12px;font-weight:600;border:1px solid rgba(0,0,0,.1);color:var(--txt3);background:var(--s2);cursor:pointer;transition:all .18s;white-space:nowrap}
+.ch-chip:hover{border-color:rgba(0,0,0,.15);color:var(--txt2)}
+.ch-chip.on.p{border-color:var(--ap);color:var(--ap);background:rgba(91,155,255,.1)}
+.ch-chip.on.g{border-color:var(--ag);color:var(--ag);background:rgba(16,212,154,.08)}
+.ch-chip.on.r{border-color:var(--ar);color:var(--ar);background:rgba(255,92,122,.08)}
+.step-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(91,155,255,.1);border:1px solid rgba(91,155,255,.22);border-radius:20px;padding:5px 13px;font-size:11px;font-weight:700;color:var(--ap);font-family:var(--fm);margin-bottom:16px}
+.timer-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.timer-opt{background:var(--s2);border:1.5px solid rgba(0,0,0,.1);border-radius:12px;padding:13px;text-align:center;cursor:pointer;transition:all .18s}
+.timer-opt:hover{border-color:rgba(0,0,0,.15)}
+.timer-opt.on{border-color:var(--ap);background:rgba(91,155,255,.1);box-shadow:0 2px 12px rgba(91,155,255,.12)}
+.timer-opt .t-min{font-size:20px;font-weight:800;color:var(--ap)}
+.timer-opt .t-lbl{font-size:10px;color:var(--txt3);font-family:var(--fm);margin-top:2px}
+.custom-timer{display:flex;gap:8px;margin-top:8px;align-items:center}
+
+/* Test Active (Full Screen) */
+#page-testactive{
+  display:none;padding:0;
+  position:fixed;inset:0;z-index:300;
+  background:var(--bg);overflow:hidden;
+  flex-direction:column;
+}
+#page-testactive.on{display:flex !important;animation:none}
+.test-topbar{height:58px;background:rgba(255,255,255,.97);border-bottom:1px solid rgba(0,0,0,.08);backdrop-filter:blur(20px);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0}
+.test-timer-display{font-family:var(--fm);font-size:20px;font-weight:700;color:var(--ag);letter-spacing:2px;min-width:70px}
+.test-timer-display.warn{color:var(--ay)}
+.test-timer-display.danger{color:var(--ar);animation:tpulse .8s infinite}
+@keyframes tpulse{0%,100%{opacity:1}50%{opacity:.5}}
+.test-progress-wrap{flex:1}
+.test-progress-label{font-size:10px;color:var(--txt3);font-family:var(--fm);margin-bottom:4px}
+.test-progress-bar{height:4px;background:rgba(0,0,0,.07);border-radius:2px;overflow:hidden}
+.test-progress-fill{height:100%;background:linear-gradient(90deg,var(--ap),var(--am));border-radius:2px;transition:width .4s ease}
+.test-score-live{font-size:12px;font-weight:700;font-family:var(--fm);color:var(--ap);white-space:nowrap}
+.test-q-area{flex:1;overflow-y:auto;padding:18px;padding-bottom:88px}
+.test-q-num{font-size:10px;font-family:var(--fm);color:var(--txt3);letter-spacing:1.5px;margin-bottom:8px}
+.test-q-badges{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.test-q-text{font-size:15px;font-weight:600;line-height:1.8;margin-bottom:20px;color:var(--txt)}
+.test-opt{display:flex;align-items:flex-start;gap:12px;background:var(--s2);border:1.5px solid rgba(0,0,0,.1);border-radius:14px;padding:14px 15px;margin-bottom:10px;cursor:pointer;transition:all .18s;-webkit-appearance:none;width:100%;text-align:left;color:var(--txt)}
+.test-opt:hover{border-color:rgba(0,0,0,.15);background:var(--s3);border-color:rgba(0,0,0,.15)}
+.test-opt:active{transform:scale(.99)}
+.test-opt.selected{border-color:var(--ap);background:rgba(91,155,255,.1);box-shadow:0 2px 16px rgba(91,155,255,.12)}
+.test-opt.correct{border-color:var(--ag);background:rgba(16,212,154,.1);pointer-events:none}
+.test-opt.wrong{border-color:var(--ar);background:rgba(255,92,122,.09);pointer-events:none}
+.test-opt.missed{border-color:var(--ay);background:rgba(255,194,51,.07);pointer-events:none}
+.opt-label{width:28px;height:28px;border-radius:8px;background:rgba(0,0,0,.07);border:1px solid rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:var(--fm);flex-shrink:0}
+.test-opt.selected .opt-label{background:var(--ap);border-color:var(--ap);color:#fff}
+.test-opt.correct .opt-label{background:var(--ag);border-color:var(--ag);color:#000}
+.test-opt.wrong .opt-label{background:var(--ar);border-color:var(--ar);color:#fff}
+.opt-text{font-size:14px;font-weight:500;line-height:1.55;flex:1}
+.test-bottombar{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);backdrop-filter:blur(20px);border-top:1px solid rgba(0,0,0,.08);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+.test-nav-dots{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;align-items:center}
+.test-nav-dots::-webkit-scrollbar{display:none}
+.q-dot{width:28px;height:28px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:var(--fm);cursor:pointer;border:1px solid rgba(0,0,0,.1);background:var(--s2);color:var(--txt2);transition:all .15s}
+.q-dot.answered{background:rgba(91,155,255,.14);border-color:rgba(91,155,255,.35);color:var(--ap)}
+.q-dot.current{background:var(--ap);border-color:var(--ap);color:#fff;box-shadow:0 2px 10px rgba(91,155,255,.4)}
+.q-dot.marked{background:rgba(255,184,0,.15);border-color:var(--ay);color:var(--ay)}
+
+/* Test Result Full Screen */
+#page-testresult{display:none;padding:0;position:fixed;inset:0;z-index:250;background:var(--bg);overflow-y:auto}
+#page-testresult.on{display:block;animation:fadeUp .22s ease}
+.result-hero{padding:28px 16px 20px;background:linear-gradient(180deg,rgba(46,123,255,.06) 0%,transparent 100%);text-align:center;border-bottom:1px solid var(--b1)}
+.result-score-big{font-size:56px;font-weight:900;letter-spacing:-3px;line-height:1}
+.result-score-big .pos{color:var(--ag)}.result-score-big .neg{color:var(--ar)}
+.result-out-of{font-size:14px;color:var(--txt3);font-family:var(--fm);margin-top:4px}
+.result-stars{font-size:28px;margin-bottom:8px}
+.result-grade{font-size:18px;font-weight:800;margin-bottom:4px}
+.result-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.rst{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:14px}
+.rst-lbl{font-size:9px;font-family:var(--fm);letter-spacing:1.5px;color:var(--txt3);display:block;margin-bottom:5px}
+.rst-val{font-size:22px;font-weight:800;letter-spacing:-1px}
+.ans-review-item{background:var(--s2);border:1px solid var(--b1);border-radius:12px;padding:14px;margin-bottom:8px;border-left:3px solid}
+.ans-review-item.correct{border-left-color:var(--ag)}.ans-review-item.wrong{border-left-color:var(--ar)}.ans-review-item.skip{border-left-color:var(--ay)}
+.ari-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ari-q{font-size:13px;color:var(--txt2);line-height:1.6;margin-bottom:8px}
+.ari-ans{font-size:11px;font-family:var(--fm);display:flex;gap:12px;flex-wrap:wrap}
+
+/* Question Bank Items */
+.qbank-item{background:var(--s2);border:1px solid rgba(0,0,0,.06);border-radius:14px;padding:14px 15px;margin-bottom:8px;border-left:3px solid;position:relative;transition:border-color .15s}
+.qbank-item.p{border-left-color:var(--ap)}.qbank-item.g{border-left-color:var(--ag)}.qbank-item.r{border-left-color:var(--ar)}
+.qi-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.qi-text{font-size:13px;color:var(--txt2);line-height:1.6;margin-bottom:6px}
+.qi-ans{font-size:11px;font-family:var(--fm);color:var(--ag)}
+.qi-del{position:absolute;top:10px;right:10px;background:none;color:var(--txt3);font-size:18px;opacity:.4}
+
+/* AI Extract */
+.ai-progress{background:var(--s2);border-radius:10px;padding:14px;margin-bottom:10px;display:none}
+.ai-progress-bar{height:6px;background:rgba(0,0,0,.07);border-radius:3px;overflow:hidden;margin-top:8px}
+.ai-progress-fill{height:100%;background:linear-gradient(90deg,var(--ap),var(--am));border-radius:3px;transition:width .4s ease;width:0%}
+.ai-status{font-size:12px;font-family:var(--fm);color:var(--ap)}
+
+/* Attempt History */
+.attempt-item{background:var(--s2);border:1px solid rgba(0,0,0,.06);border-radius:14px;padding:14px 15px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .15s}
+.attempt-item:hover{border-color:rgba(0,0,0,.12)}
+.attempt-item:active{border-color:var(--b2);transform:scale(.99)}
+.att-score{font-family:var(--fm);font-size:20px;font-weight:700;min-width:44px}
+.att-info{flex:1;min-width:0}
+.att-name{font-size:13px;font-weight:700}
+.att-meta{font-size:10px;color:var(--txt3);font-family:var(--fm);margin-top:2px}
+
+/* confirm */
+.confirm-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(100,110,140,.5);align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
+.confirm-overlay.on{display:flex;animation:fdIn .15s ease}
+.confirm-box{background:var(--s1);border:1px solid rgba(0,0,0,.12);border-radius:20px;padding:28px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.confirm-title{font-size:18px;font-weight:800;margin-bottom:8px}
+.confirm-msg{font-size:13px;color:var(--txt2);line-height:1.6;margin-bottom:22px}
+.confirm-btns{display:flex;gap:8px}
+</style>
+</head>
+<body>
+
+<!-- ═══ SPLASH SCREEN ═══ -->
+<div id="splash">
+  <canvas id="splash-canvas"></canvas>
+  <div class="sp-content">
+    <div class="sp-icon-wrap">
+      <div class="sp-ring sp-ring1"></div>
+      <div class="sp-ring sp-ring2"></div>
+      <div class="sp-icon">✦</div>
+    </div>
+    <div class="sp-wordmark">
+      <span class="sp-air">AIR</span><span class="sp-hunter">Hunter</span>
+    </div>
+    <div class="sp-by">by Clock AI</div>
+    <div class="sp-loader">
+      <div class="sp-loader-fill"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+#splash{
+  position:fixed;inset:0;z-index:9999;
+  background:#f0f2f8;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .6s cubic-bezier(.4,0,.2,1), transform .6s cubic-bezier(.4,0,.2,1);
+}
+#splash.hide{opacity:0;transform:scale(1.06);pointer-events:none}
+#splash-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.6}
+.sp-content{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  animation:spFadeIn .4s ease both;
+}
+@keyframes spFadeIn{from{opacity:0}to{opacity:1}}
+.sp-icon-wrap{
+  position:relative;
+  width:96px;height:96px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:28px;
+}
+.sp-ring{
+  position:absolute;border-radius:50%;border:1.5px solid;
+  animation:spRingSpin linear infinite;
+}
+.sp-ring1{
+  width:96px;height:96px;
+  border-color:rgba(91,155,255,.25) rgba(91,155,255,.05) rgba(91,155,255,.25) rgba(91,155,255,.05);
+  animation-duration:3s;
+}
+.sp-ring2{
+  width:78px;height:78px;
+  border-color:rgba(184,158,255,.2) rgba(184,158,255,.05) rgba(184,158,255,.2) rgba(184,158,255,.05);
+  animation-duration:2s;animation-direction:reverse;
+}
+@keyframes spRingSpin{to{transform:rotate(360deg)}}
+.sp-icon{
+  width:64px;height:64px;border-radius:20px;
+  background:linear-gradient(135deg,#5b9bff 0%,#b89eff 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;color:#fff;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,.1),
+    0 8px 32px rgba(91,155,255,.5),
+    0 0 60px rgba(91,155,255,.2);
+  animation:spIconPop .7s cubic-bezier(.34,1.56,.64,1) .1s both;
+}
+@keyframes spIconPop{
+  from{opacity:0;transform:scale(.4) rotate(-20deg)}
+  to{opacity:1;transform:scale(1) rotate(0deg)}
+}
+.sp-wordmark{
+  font-family:'Outfit',sans-serif;
+  font-size:46px;font-weight:900;letter-spacing:-2px;
+  line-height:1;
+  animation:spSlideUp .55s cubic-bezier(.22,1,.36,1) .35s both;
+}
+.sp-air{color:#0f1630}
+.sp-hunter{
+  background:linear-gradient(90deg,#2e7bff,#7c5ce8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-left:8px;
+}
+.sp-by{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;letter-spacing:4.5px;
+  color:rgba(0,0,0,.35);text-transform:uppercase;
+  margin-top:10px;
+  animation:spSlideUp .5s cubic-bezier(.22,1,.36,1) .52s both;
+}
+.sp-loader{
+  width:100px;height:2px;
+  background:rgba(0,0,0,.1);border-radius:2px;
+  overflow:hidden;margin-top:44px;
+  animation:spSlideUp .4s ease .65s both;
+}
+.sp-loader-fill{
+  height:100%;width:0;border-radius:2px;
+  background:linear-gradient(90deg,#5b9bff,#b89eff);
+  animation:spLoad 1.6s cubic-bezier(.4,0,.2,1) .7s forwards;
+}
+@keyframes spSlideUp{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes spLoad{
+  0%{width:0%}
+  50%{width:60%}
+  80%{width:88%}
+  100%{width:100%}
+}
+</style>
+
+<script>
+// Particle canvas for splash
+(function(){
+  const c=document.getElementById('splash-canvas');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight;init()}
+  function init(){
+    pts=[];
+    for(let i=0;i<55;i++){
+      pts.push({
+        x:Math.random()*W,y:Math.random()*H,
+        r:Math.random()*1.6+.3,
+        dx:(Math.random()-.5)*.3,dy:(Math.random()-.5)*.3,
+        o:Math.random()*.5+.1
+      });
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // Glow blobs
+    const g1=ctx.createRadialGradient(W*.5,H*.38,0,W*.5,H*.38,W*.45);
+    g1.addColorStop(0,'rgba(91,155,255,.08)');g1.addColorStop(1,'transparent');
+    ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
+    const g2=ctx.createRadialGradient(W*.8,H*.8,0,W*.8,H*.8,W*.35);
+    g2.addColorStop(0,'rgba(184,158,255,.06)');g2.addColorStop(1,'transparent');
+    ctx.fillStyle=g2;ctx.fillRect(0,0,W,H);
+    // Stars
+    pts.forEach(p=>{
+      p.x+=p.dx;p.y+=p.dy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(180,200,255,${p.o})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',resize);
+  resize();draw();
+})();
+
+window.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(()=>{
+    const s=document.getElementById('splash');
+    s.classList.add('hide');
+    setTimeout(()=>s.remove(),650);
+  },2600);
+});
+</script>
+
+<!-- ═══ HEADER ═══ -->
+<header class="header" id="main-header">
+  <div class="logo-wrap">
+    <div class="logo-icon">✦</div>
+    <div>
+      <div class="logo-text">AIR<span> Hunter</span></div>
+      <div class="logo-sub">BY CLOCK AI</div>
+    </div>
+  </div>
+  <div class="streak-pill">
+    <span>🔥</span>
+    <span id="streak-count">0d</span>
+  </div>
+</header>
+
+<!-- ══════════════ PAGES ══════════════ -->
+
+<!-- ── HOME ── -->
+<div class="page on" id="page-home">
+  <div class="pg-title">AIR <em>Hunter</em> 🎯</div>
+  <div class="stat-grid">
+    <div class="sc p"><span class="sc-label">PHYSICS</span><div class="sc-val" id="s-p">—</div><span class="sc-hint">accuracy</span></div>
+    <div class="sc g"><span class="sc-label">CHEMISTRY</span><div class="sc-val" id="s-c">—</div><span class="sc-hint">accuracy</span></div>
+    <div class="sc r"><span class="sc-label">MATHS</span><div class="sc-val" id="s-m">—</div><span class="sc-hint">accuracy</span></div>
+    <div class="sc y"><span class="sc-label">STREAK</span><div class="sc-val" id="s-streak">0</div><span class="sc-hint">days 🔥</span></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">THIS WEEK</span><span id="date-disp" style="font-size:10px;color:var(--txt3);font-family:var(--fm)"></span></div>
+    <div class="card-body"><div class="streak-row" id="streak-cal"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">TODAY'S TASKS</span><span class="badge p" id="task-count-badge">0/0</span></div>
+    <div class="card-body" id="home-tasks"></div>
+    <div style="padding:0 14px 14px"><button class="btn btn-p btn-full btn-sm" onclick="openModal('task-modal')">＋ Add Task</button></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">🔴 HIGH PRIORITY BACKLOG</span><button class="btn btn-o btn-xs" onclick="showPage('more');showSubPage('backlog')" style="font-size:10px">View All →</button></div>
+    <div class="card-body" id="home-backlog"></div>
+  </div>
+  <button class="btn btn-o btn-full" onclick="openModal('score-modal')" style="margin-bottom:8px;font-size:13px">📊 Update Subject Scores</button>
+</div>
+
+<!-- ── PRACTICE / CHAPTERS ── -->
+<div class="page" id="page-practice">
+  <div class="pg-title">Chapter <em>Tracker</em></div>
+  <div class="chips">
+    <div class="chip p on" onclick="switchSubj('p',this,'prac')">⚛ Physics</div>
+    <div class="chip g" onclick="switchSubj('g',this,'prac')">🧪 Chemistry</div>
+    <div class="chip r" onclick="switchSubj('r',this,'prac')">∑ Maths</div>
+  </div>
+  <div id="chapter-list"></div>
+</div>
+
+<!-- ── MORE (backlog + formulas + notes + revision + mocks + timer + analytics) ── -->
+<div class="page" id="page-more">
+  <div class="pg-title">More <em>Tools</em></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+    <button class="btn btn-o btn-full" style="height:64px;flex-direction:column;gap:4px;font-size:12px" onclick="showSubPage('backlog')"><span style="font-size:22px">🗂</span>Backlog</button>
+    <button class="btn btn-o btn-full" style="height:64px;flex-direction:column;gap:4px;font-size:12px" onclick="showSubPage('formulas')"><span style="font-size:22px">∑</span>Formulas</button>
+    <button class="btn btn-o btn-full" style="height:64px;flex-direction:column;gap:4px;font-size:12px" onclick="showSubPage('notes')"><span style="font-size:22px">📋</span>Notes</button>
+    <button class="btn btn-o btn-full" style="height:64px;flex-direction:column;gap:4px;font-size:12px" onclick="showSubPage('revision')"><span style="font-size:22px">🔁</span>Revision</button>
+    <button class="btn btn-o btn-full" style="height:64px;flex-direction:column;gap:4px;font-size:12px" onclick="showSubPage('mocks')"><span style="font-size:22px">🎯</span>Mock Tests</button>
+    <button class="btn btn-o btn-full" style="height:64px;flex-direction:column;gap:4px;font-size:12px" onclick="showSubPage('timer')"><span style="font-size:22px">⏱</span>Timer</button>
+    <button class="btn btn-o btn-full" style="height:64px;flex-direction:column;gap:4px;font-size:12px" onclick="showSubPage('analytics')"><span style="font-size:22px">📊</span>Analytics</button>
+  </div>
+  <div id="sub-backlog" class="subpage" style="display:none">
+    <div class="section-header"><span class="section-label">🗂 BACKLOG MANAGER</span><button class="btn btn-p btn-xs" onclick="openModal('bl-modal')">＋ Add</button></div>
+    <span class="badge high" id="bl-total" style="margin-bottom:12px;display:inline-flex;font-size:11px;padding:5px 10px">0 PENDING</span>
+    <div class="section-header" style="margin-top:4px"><span class="section-label">🔴 HIGH PRIORITY</span></div>
+    <div id="bl-high"></div>
+    <div class="section-header" style="margin-top:4px"><span class="section-label">🟡 MEDIUM PRIORITY</span></div>
+    <div id="bl-med"></div>
+    <div class="section-header" style="margin-top:4px"><span class="section-label">🟢 LOW PRIORITY</span></div>
+    <div id="bl-low"></div>
+  </div>
+  <div id="sub-formulas" class="subpage" style="display:none">
+    <div class="section-header"><span class="section-label">∑ FORMULA SHEET</span><button class="btn btn-p btn-xs" onclick="openModal('form-modal')">＋ Add</button></div>
+    <div class="chips" style="margin-bottom:12px">
+      <div class="chip p on" id="more-fchip-p" onclick="switchMoreSubj('p','form',this)">⚛ Physics</div>
+      <div class="chip g" id="more-fchip-g" onclick="switchMoreSubj('g','form',this)">🧪 Chemistry</div>
+      <div class="chip r" id="more-fchip-r" onclick="switchMoreSubj('r','form',this)">∑ Maths</div>
+    </div>
+    <div id="formula-list"></div>
+  </div>
+  <div id="sub-notes" class="subpage" style="display:none">
+    <div class="section-header"><span class="section-label">📋 IMPORTANT NOTES</span><button class="btn btn-p btn-xs" onclick="openModal('note-modal')">＋ Add</button></div>
+    <div class="chips" style="margin-bottom:12px">
+      <div class="chip p on" id="more-nchip-p" onclick="switchMoreSubj('p','notes',this)">⚛ Physics</div>
+      <div class="chip g" id="more-nchip-g" onclick="switchMoreSubj('g','notes',this)">🧪 Chemistry</div>
+      <div class="chip r" id="more-nchip-r" onclick="switchMoreSubj('r','notes',this)">∑ Maths</div>
+    </div>
+    <div id="notes-list"></div>
+  </div>
+  <div id="sub-revision" class="subpage" style="display:none">
+    <div class="section-header"><span class="section-label">🔁 SPACED REVISION</span><button class="btn btn-p btn-xs" onclick="openModal('rev-modal')">＋ Add</button></div>
+    <div id="rev-list"></div>
+  </div>
+  <div id="sub-mocks" class="subpage" style="display:none">
+    <div class="section-header"><span class="section-label">🎯 MOCK TESTS</span><button class="btn btn-p btn-xs" onclick="openModal('mock-modal')">＋ Add</button></div>
+    <div id="mock-trend" style="margin-bottom:12px"></div>
+    <div id="mock-list"></div>
+  </div>
+  <div id="sub-timer" class="subpage" style="display:none">
+    <div class="card">
+      <div class="card-head"><span class="card-title">POMODORO FOCUS TIMER</span></div>
+      <div class="timer-face" id="timer-face">25:00</div>
+      <div class="timer-btns">
+        <button class="btn btn-g btn-sm" onclick="startTimer()">▶ Start</button>
+        <button class="btn btn-o btn-sm" onclick="pauseTimer()">⏸ Pause</button>
+        <button class="btn btn-r btn-sm" onclick="resetTimer(25)">↺ Reset</button>
+      </div>
+      <div class="timer-presets">
+        <button class="btn btn-o btn-xs" onclick="resetTimer(25)">25m</button>
+        <button class="btn btn-o btn-xs" onclick="resetTimer(45)">45m</button>
+        <button class="btn btn-o btn-xs" onclick="resetTimer(60)">60m</button>
+        <button class="btn btn-o btn-xs" onclick="resetTimer(5)">5m Break</button>
+      </div>
+    </div>
+  </div>
+  <div id="sub-analytics" class="subpage" style="display:none">
+    <div class="stat-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:14px">
+      <div class="sc p"><span class="sc-label">AVG</span><div class="sc-val" id="an-avg" style="font-size:18px">—</div></div>
+      <div class="sc g"><span class="sc-label">BEST</span><div class="sc-val" id="an-best" style="font-size:18px">—</div></div>
+      <div class="sc y"><span class="sc-label">STREAK</span><div class="sc-val" id="an-streak" style="font-size:18px">0</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">SUBJECT ACCURACY</span></div>
+      <div class="card-body" id="an-bars"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">⚠ WEAK CHAPTERS</span></div>
+      <div class="card-body" id="an-weak"></div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="card-head"><span class="card-title">💾 BACKUP & RESTORE</span></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+        <div>
+          <div style="font-size:11px;color:var(--txt3);font-family:var(--fm);margin-bottom:8px">Apna sara data JSON file mein export karo. Baad mein restore bhi kar sakte ho.</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="btn btn-g btn-sm btn-full" onclick="exportBackup()">📥 Export JSON</button>
+            <button class="btn btn-p btn-sm btn-full" onclick="ge('restore-inp').click()">📤 Restore</button>
+          </div>
+          <input type="file" id="restore-inp" accept=".json" style="display:none" onchange="importBackup(event)">
+        </div>
+        <div style="border-top:1px solid var(--b1);padding-top:10px">
+          <div style="font-size:11px;color:var(--txt3);font-family:var(--fm);margin-bottom:8px">Readable PDF summary bhi download kar sakte ho.</div>
+          <button class="btn btn-o btn-full btn-sm" onclick="exportPDF()">📄 Download PDF Summary</button>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-o btn-full btn-sm" onclick="clearAllData()" style="margin-top:4px;color:var(--ar);border-color:rgba(255,79,109,.3)">🗑 Reset All Data</button>
+  </div>
+</div>
+
+<!-- ══════════════ TEST ENGINE PAGES ══════════════ -->
+
+<!-- ── TEST SETUP ── -->
+<div class="page" id="page-testsetup">
+  <div class="pg-title">Test <em>Engine</em> 🎯</div>
+  <!-- Quick stats from test history -->
+  <div class="stat-grid" id="test-home-stats" style="margin-bottom:14px">
+    <div class="sc p"><span class="sc-label">TESTS GIVEN</span><div class="sc-val" id="ths-tests">0</div><span class="sc-hint">total</span></div>
+    <div class="sc g"><span class="sc-label">BEST SCORE</span><div class="sc-val" id="ths-best">—</div><span class="sc-hint">highest</span></div>
+    <div class="sc r"><span class="sc-label">AVG ACCURACY</span><div class="sc-val" id="ths-avg">—</div><span class="sc-hint">all tests</span></div>
+    <div class="sc y"><span class="sc-label">QUESTIONS</span><div class="sc-val" id="ths-qs">0</div><span class="sc-hint">in bank</span></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+    <button class="btn btn-v btn-full" style="height:64px;flex-direction:column;gap:4px;font-size:12px;grid-column:1/-1" onclick="showTestSetup()"><span style="font-size:22px">▶</span>START TEST</button>
+    <button class="btn btn-o btn-full" style="height:64px;flex-direction:column;gap:4px;font-size:12px" onclick="showSubPage2('bank')"><span style="font-size:22px">📚</span>QUESTION BANK</button>
+    <button class="btn btn-o btn-full" style="height:64px;flex-direction:column;gap:4px;font-size:12px" onclick="showSubPage2('history')"><span style="font-size:22px">📊</span>TEST HISTORY</button>
+  </div>
+
+  <div id="sub2-home" class="subpage2">
+    <div class="card">
+      <div class="card-head"><span class="card-title">RECENT ATTEMPTS</span><span class="badge p" id="ths-badge">0 tests</span></div>
+      <div class="card-body" id="ths-recent"></div>
+    </div>
+  </div>
+
+  <!-- Test Config Sub-Panel -->
+  <div id="sub2-config" class="subpage2" style="display:none">
+    <div class="section-header" style="margin-bottom:14px">
+      <span class="section-label" style="margin:0">⚙ TEST SETUP</span>
+      <button class="btn btn-o btn-xs" onclick="showSubPage2('home')">← Back</button>
+    </div>
+
+    <!-- Mode toggle -->
+    <div style="display:flex;gap:8px;margin-bottom:18px">
+      <button class="btn btn-o btn-sm" id="tmode-json" onclick="switchTestMode('json')" style="flex:1;border-color:var(--ap);color:var(--ap)">📋 JSON se Test</button>
+      <button class="btn btn-o btn-sm" id="tmode-bank" onclick="switchTestMode('bank')" style="flex:1">📚 Bank se Test</button>
+    </div>
+
+    <!-- ── JSON MODE ── -->
+    <div id="tmode-json-body">
+      <!-- Step 1: Subject + Chapter -->
+      <div style="background:rgba(79,138,255,.07);border:1px solid rgba(79,138,255,.2);border-radius:10px;padding:12px 14px;margin-bottom:14px">
+        <div style="font-size:10px;font-family:var(--fm);color:var(--ap);letter-spacing:1.5px;margin-bottom:10px">STEP 1 — SUBJECT & CHAPTER</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="ig" style="margin:0"><label class="il">SUBJECT</label><select class="is" id="jt-subj"><option value="p">⚛ Physics</option><option value="g">🧪 Chemistry</option><option value="r">∑ Maths</option></select></div>
+          <div class="ig" style="margin:0"><label class="il">CHAPTER</label><input class="ii" id="jt-chapter" placeholder="e.g. Kinematics" autocomplete="off"></div>
+        </div>
+      </div>
+
+      <!-- Step 2: JSON -->
+      <div class="ig">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+          <label class="il" style="margin:0">STEP 2 — JSON PASTE KARO</label>
+          <button onclick="clearSetupJson()" style="background:rgba(255,79,109,.12);border:1px solid rgba(255,79,109,.3);color:var(--ar);font-size:11px;font-weight:700;padding:3px 10px;border-radius:6px;cursor:pointer">🗑 Clear</button>
+        </div>
+        <textarea class="it" id="setup-json-inp" placeholder='[{"q":"...","options":{"1":"A","2":"B","3":"C","4":"D"},"answer":1}]' style="min-height:130px;font-family:var(--fm);font-size:11px" oninput="setupJsonPreview()"></textarea>
+      </div>
+      <div id="setup-json-status" style="display:none;border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:11px;font-family:var(--fm)"></div>
+
+      <div class="step-pill" style="margin-bottom:10px">STEP 4 — TIMER</div>
+      <div class="timer-options" style="margin-bottom:8px">
+        <div class="timer-opt on" id="jtopt-30" onclick="selectJTimer(30)"><div class="t-min">30</div><div class="t-lbl">MIN</div></div>
+        <div class="timer-opt" id="jtopt-60" onclick="selectJTimer(60)"><div class="t-min">60</div><div class="t-lbl">MIN</div></div>
+        <div class="timer-opt" id="jtopt-90" onclick="selectJTimer(90)"><div class="t-min">90</div><div class="t-lbl">MIN</div></div>
+        <div class="timer-opt" id="jtopt-180" onclick="selectJTimer(180)"><div class="t-min">180</div><div class="t-lbl">JEE</div></div>
+      </div>
+      <div class="custom-timer" style="margin-bottom:14px">
+        <span style="font-size:12px;color:var(--txt3);font-family:var(--fm);flex-shrink:0">Custom:</span>
+        <input class="ii" id="jcustom-timer-inp" type="number" min="1" max="360" placeholder="Minutes" style="flex:1">
+        <button class="btn btn-o btn-sm" onclick="setJCustomTimer()">Set</button>
+      </div>
+
+      <button class="btn btn-v btn-full" id="json-start-btn" onclick="startJsonTest()" style="font-size:15px;padding:14px;opacity:.4;pointer-events:none">▶ Test Shuru Karo</button>
+      <div id="setup-json-count" style="margin-top:8px;font-size:11px;color:var(--txt3);font-family:var(--fm);text-align:center"></div>
+    </div>
+
+    <!-- ── BANK MODE ── -->
+    <div id="tmode-bank-body" style="display:none">
+      <div class="step-pill">STEP 1 — SUBJECT CHOOSE KARO</div>
+      <div class="subject-selector" style="margin-bottom:10px">
+        <div class="subj-card" id="scard-p" onclick="selectBankSubj('p')"><span class="subj-icon">⚛</span><span class="subj-name" style="color:var(--ap)">Physics</span><div id="scard-p-count" style="font-size:9px;color:var(--txt3);font-family:var(--fm);margin-top:3px"></div></div>
+        <div class="subj-card" id="scard-g" onclick="selectBankSubj('g')"><span class="subj-icon">🧪</span><span class="subj-name" style="color:var(--ag)">Chemistry</span><div id="scard-g-count" style="font-size:9px;color:var(--txt3);font-family:var(--fm);margin-top:3px"></div></div>
+        <div class="subj-card" id="scard-r" onclick="selectBankSubj('r')"><span class="subj-icon">∑</span><span class="subj-name" style="color:var(--ar)">Maths</span><div id="scard-r-count" style="font-size:9px;color:var(--txt3);font-family:var(--fm);margin-top:3px"></div></div>
+      </div>
+      <div class="full-mock-card" id="scard-all" onclick="selectBankSubj('all')">
+        <span class="fmc-icon">🏆</span>
+        <div class="fmc-info"><div class="fmc-title">Full Mock</div><div class="fmc-sub" id="scard-all-count">Teeno subjects — bank ke saare questions</div></div>
+      </div>
+
+      <div style="height:14px"></div>
+      <div class="step-pill" id="bstep2-pill" style="opacity:.4">STEP 2 — CHAPTER(S) CHOOSE KARO</div>
+      <div id="bank-chapter-select" style="margin-bottom:4px"><div style="font-size:12px;color:var(--txt3);font-family:var(--fm)">← Pehle subject select karo</div></div>
+
+      <div style="height:14px"></div>
+      <div class="step-pill">STEP 3 — TIMER</div>
+      <div class="timer-options" style="margin-bottom:8px">
+        <div class="timer-opt on" id="topt-30" onclick="selectTimer(30)"><div class="t-min">30</div><div class="t-lbl">MIN</div></div>
+        <div class="timer-opt" id="topt-60" onclick="selectTimer(60)"><div class="t-min">60</div><div class="t-lbl">MIN</div></div>
+        <div class="timer-opt" id="topt-90" onclick="selectTimer(90)"><div class="t-min">90</div><div class="t-lbl">MIN</div></div>
+        <div class="timer-opt" id="topt-180" onclick="selectTimer(180)"><div class="t-min">180</div><div class="t-lbl">JEE</div></div>
+      </div>
+      <div class="custom-timer" style="margin-bottom:14px">
+        <span style="font-size:12px;color:var(--txt3);font-family:var(--fm);flex-shrink:0">Custom:</span>
+        <input class="ii" id="custom-timer-inp" type="number" min="1" max="360" placeholder="Minutes" style="flex:1">
+        <button class="btn btn-o btn-sm" onclick="setCustomTimer()">Set</button>
+      </div>
+      <button class="btn btn-v btn-full" id="bank-start-btn" onclick="startBankTest()" style="font-size:15px;padding:14px;opacity:.4;pointer-events:none">▶ Start Test</button>
+      <div id="bank-start-count" style="margin-top:8px;font-size:11px;color:var(--txt3);font-family:var(--fm);text-align:center"></div>
+    </div>
+  </div>
+
+  <!-- Question Bank Sub-Panel -->
+  <div id="sub2-bank" class="subpage2" style="display:none">
+    <div class="section-header" style="margin-bottom:10px">
+      <span class="section-label" style="margin:0">📚 QUESTION BANK</span>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-p btn-xs" onclick="openAddQ()">＋ Add</button>
+        <button class="btn btn-o btn-xs" onclick="showSubPage2('home')">← Back</button>
+      </div>
+    </div>
+    <!-- Subject filter row -->
+    <div style="display:flex;gap:7px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px">
+      <div class="ch-chip on p" id="bfilt-all" onclick="setBankFilter('all',this)">All</div>
+      <div class="ch-chip" id="bfilt-p" onclick="setBankFilter('p',this)">⚛ Physics</div>
+      <div class="ch-chip" id="bfilt-g" onclick="setBankFilter('g',this)">🧪 Chem</div>
+      <div class="ch-chip" id="bfilt-r" onclick="setBankFilter('r',this)">∑ Maths</div>
+    </div>
+    <!-- Chapter filter row (shown when subject selected) -->
+    <div id="bfilt-chapter-row" style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px"></div>
+    <!-- Stats bar -->
+    <div id="bank-stats" style="font-size:11px;color:var(--txt3);font-family:var(--fm);margin-bottom:10px"></div>
+    <div id="bank-list"></div>
+  </div>
+
+  <!-- History Sub-Panel -->
+  <div id="sub2-history" class="subpage2" style="display:none">
+    <div class="section-header" style="margin-bottom:10px">
+      <span class="section-label" style="margin:0">📊 TEST HISTORY</span>
+      <button class="btn btn-o btn-xs" onclick="showSubPage2('home')">← Back</button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+
+</div>
+
+<!-- ── CHAPTER DETAIL (full-screen) ── -->
+<div id="page-chapter">
+  <div class="chap-header">
+    <button class="back-btn" onclick="closeChapter()">←</button>
+    <div class="chap-header-info">
+      <div class="chap-header-name" id="chap-name-title">Chapter</div>
+      <div class="chap-header-sub" id="chap-sub-title">Subject</div>
+    </div>
+  </div>
+  <div class="chap-body" id="chap-body" style="padding-bottom:80px"></div>
+</div>
+
+<!-- ── ACTIVE TEST (full-screen) ── -->
+<div id="page-testactive">
+  <div class="test-topbar">
+    <div class="test-timer-display" id="test-timer">00:00</div>
+    <div class="test-progress-wrap">
+      <div class="test-progress-label" id="test-prog-label">Q 1 of 0</div>
+      <div class="test-progress-bar"><div class="test-progress-fill" id="test-prog-fill" style="width:0%"></div></div>
+    </div>
+    <button class="btn btn-r btn-xs" onclick="confirmSubmit()" style="flex-shrink:0">Submit</button>
+  </div>
+  <div class="test-q-area" id="test-q-area"></div>
+  <div class="test-bottombar">
+    <div class="test-nav-dots" id="test-nav-dots"></div>
+    <button class="btn btn-p btn-sm" onclick="nextQ()" id="test-next-btn" style="flex-shrink:0">Next →</button>
+  </div>
+</div>
+
+<!-- ── TEST RESULT (full-screen) ── -->
+<div id="page-testresult">
+  <div class="chap-header">
+    <button class="back-btn" onclick="closeTestResult()">←</button>
+    <div class="chap-header-info">
+      <div class="chap-header-name" id="result-title-hdr">Test Result</div>
+      <div class="chap-header-sub" id="result-sub-hdr">—</div>
+    </div>
+  </div>
+  <div id="result-body" style="padding-bottom:40px"></div>
+</div>
+
+<!-- ═══ BOTTOM NAV ═══ -->
+<nav class="bnav">
+  <button class="bn on" id="bn-home" onclick="showPage('home')"><span class="ic">⚡</span>HOME</button>
+  <button class="bn" id="bn-practice" onclick="showPage('practice')"><span class="ic">📐</span>CHAPTERS</button>
+  <button class="bn" id="bn-testsetup" onclick="showPage('testsetup')"><span class="ic">🎯</span>TEST</button>
+  <button class="bn" id="bn-more" onclick="showPage('more')"><span class="ic">☰</span>MORE</button>
+</nav>
+
+<!-- FAB -->
+<button class="fab hide" id="fab" onclick="fabAct()">＋</button>
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- ADD TASK -->
+<div class="overlay" id="task-modal" onclick="overlayClose(event,'task-modal')">
+  <div class="modal">
+    <div class="modal-bar"></div>
+    <button class="modal-close" onclick="closeModal('task-modal')">✕</button>
+    <div class="modal-title">Add Today's Task</div>
+    <div class="ig"><label class="il">TASK NAME</label><input class="ii" id="ti-name" placeholder="e.g. Kinematics 20 MCQs" autocomplete="off"></div>
+    <div class="ig"><label class="il">SUBJECT</label><select class="is" id="ti-subj"><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></div>
+    <button class="btn btn-p btn-full" onclick="saveTask()">Add Task</button>
+  </div>
+</div>
+
+<!-- ADD FORMULA -->
+<div class="overlay" id="form-modal" onclick="overlayClose(event,'form-modal')">
+  <div class="modal">
+    <div class="modal-bar"></div>
+    <button class="modal-close" onclick="closeModal('form-modal')">✕</button>
+    <div class="modal-title">Add Formula</div>
+    <div class="ig"><label class="il">SUBJECT</label><select class="is" id="fi-subj"><option value="p">Physics</option><option value="g">Chemistry</option><option value="r">Mathematics</option></select></div>
+    <div class="ig"><label class="il">FORMULA NAME</label><input class="ii" id="fi-name" placeholder="e.g. OHM'S LAW" autocomplete="off"></div>
+    <div class="ig"><label class="il">EXPRESSION</label><input class="ii" id="fi-eq" placeholder="e.g. V = IR" autocomplete="off"></div>
+    <button class="btn btn-p btn-full" onclick="saveFormula()">Save Formula</button>
+  </div>
+</div>
+
+<!-- ADD NOTE -->
+<div class="overlay" id="note-modal" onclick="overlayClose(event,'note-modal')">
+  <div class="modal">
+    <div class="modal-bar"></div>
+    <button class="modal-close" onclick="closeModal('note-modal')">✕</button>
+    <div class="modal-title">Add Important Note</div>
+    <div class="ig"><label class="il">SUBJECT</label><select class="is" id="ni-subj"><option value="p">Physics</option><option value="g">Chemistry</option><option value="r">Mathematics</option></select></div>
+    <div class="ig"><label class="il">TITLE</label><input class="ii" id="ni-title" placeholder="e.g. Newton's Laws Summary" autocomplete="off"></div>
+    <div class="ig"><label class="il">CONTENT</label><textarea class="it" id="ni-body" placeholder="Key points, concepts, formulas..."></textarea></div>
+    <button class="btn btn-p btn-full" onclick="saveNote()">Save Note</button>
+  </div>
+</div>
+
+<!-- ADD BACKLOG -->
+<div class="overlay" id="bl-modal" onclick="overlayClose(event,'bl-modal')">
+  <div class="modal">
+    <div class="modal-bar"></div>
+    <button class="modal-close" onclick="closeModal('bl-modal')">✕</button>
+    <div class="modal-title">Add to Backlog</div>
+    <div class="ig"><label class="il">TOPIC NAME</label><input class="ii" id="bl-topic" placeholder="e.g. Rotational Mechanics" autocomplete="off"></div>
+    <div class="ig"><label class="il">SUBJECT</label><select class="is" id="bl-subj"><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></div>
+    <div class="ig"><label class="il">PRIORITY</label><select class="is" id="bl-prio"><option value="high">🔴 High</option><option value="med">🟡 Medium</option><option value="low">🟢 Low</option></select></div>
+    <div class="ig"><label class="il">DUE DATE (Optional)</label><input class="ii" id="bl-due" type="date"></div>
+    <button class="btn btn-p btn-full" onclick="saveBacklog()">Add to Backlog</button>
+  </div>
+</div>
+
+<!-- ADD REVISION -->
+<div class="overlay" id="rev-modal" onclick="overlayClose(event,'rev-modal')">
+  <div class="modal">
+    <div class="modal-bar"></div>
+    <button class="modal-close" onclick="closeModal('rev-modal')">✕</button>
+    <div class="modal-title">Add Revision Topic</div>
+    <div class="ig"><label class="il">TOPIC</label><input class="ii" id="ri-topic" placeholder="e.g. Integration" autocomplete="off"></div>
+    <div class="ig"><label class="il">SUBJECT</label><select class="is" id="ri-subj"><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></div>
+    <div class="ig"><label class="il">REVISE EVERY</label><select class="is" id="ri-interval"><option value="1">Every 1 day</option><option value="2">Every 2 days</option><option value="3">Every 3 days</option><option value="5">Every 5 days</option><option value="7">Every 7 days</option></select></div>
+    <button class="btn btn-p btn-full" onclick="saveRevision()">Add Topic</button>
+  </div>
+</div>
+
+<!-- ADD MOCK -->
+<div class="overlay" id="mock-modal" onclick="overlayClose(event,'mock-modal')">
+  <div class="modal">
+    <div class="modal-bar"></div>
+    <button class="modal-close" onclick="closeModal('mock-modal')">✕</button>
+    <div class="modal-title">Add Mock Test Result</div>
+    <div class="ig"><label class="il">TEST NAME</label><input class="ii" id="mi-name" placeholder="e.g. JEE Main Mock #1" autocomplete="off"></div>
+    <div class="ig"><label class="il">DATE</label><input class="ii" id="mi-date" type="date"></div>
+    <div class="ig"><label class="il">YOUR SCORE</label><input class="ii" id="mi-score" type="number" placeholder="e.g. 210"></div>
+    <div class="ig"><label class="il">TOTAL MARKS</label><input class="ii" id="mi-total" type="number" placeholder="300" value="300"></div>
+    <div class="ig"><label class="il">EXPECTED RANK (Optional)</label><input class="ii" id="mi-rank" placeholder="e.g. ~4500" autocomplete="off"></div>
+    <button class="btn btn-p btn-full" onclick="saveMock()">Save Result</button>
+  </div>
+</div>
+
+<!-- UPDATE SCORES -->
+<div class="overlay" id="score-modal" onclick="overlayClose(event,'score-modal')">
+  <div class="modal">
+    <div class="modal-bar"></div>
+    <button class="modal-close" onclick="closeModal('score-modal')">✕</button>
+    <div class="modal-title">Update Subject Accuracy</div>
+    <div class="ig"><label class="il">PHYSICS ACCURACY (%)</label><input class="ii" id="sp" type="number" min="0" max="100" placeholder="e.g. 74"></div>
+    <div class="ig"><label class="il">CHEMISTRY ACCURACY (%)</label><input class="ii" id="sc2" type="number" min="0" max="100" placeholder="e.g. 68"></div>
+    <div class="ig"><label class="il">MATHS ACCURACY (%)</label><input class="ii" id="sm" type="number" min="0" max="100" placeholder="e.g. 81"></div>
+    <button class="btn btn-p btn-full" onclick="saveScores()">Update Scores</button>
+  </div>
+</div>
+
+<!-- ADD QUESTION (Test Engine) -->
+<div class="overlay" id="addq-modal" onclick="overlayClose(event,'addq-modal')">
+  <div class="modal">
+    <div class="modal-bar"></div>
+    <button class="modal-close" onclick="closeModal('addq-modal')">✕</button>
+    <div class="modal-title">Add Question</div>
+    <!-- 3 Tabs -->
+    <div style="display:flex;gap:6px;margin-bottom:16px">
+      <button class="btn btn-o btn-xs" id="tab-manual" onclick="switchAddTab('manual')" style="flex:1;border-color:var(--ap);color:var(--ap)">✏ Single</button>
+      <button class="btn btn-o btn-xs" id="tab-bulk" onclick="switchAddTab('bulk')" style="flex:1">📋 Bulk</button>
+      <button class="btn btn-o btn-xs" id="tab-ai" onclick="switchAddTab('ai')" style="flex:1">📂 JSON Import</button>
+    </div>
+
+    <!-- ── SINGLE TAB ── -->
+    <div id="tab-manual-body">
+      <div class="ig"><label class="il">SUBJECT</label><select class="is" id="q-subj"><option value="p">⚛ Physics</option><option value="g">🧪 Chemistry</option><option value="r">∑ Mathematics</option></select></div>
+      <div class="ig"><label class="il">CHAPTER</label><input class="ii" id="q-chapter" placeholder="e.g. Kinematics" autocomplete="off"></div>
+      <div class="ig"><label class="il">QUESTION</label><textarea class="it" id="q-text-inp" placeholder="Question yahan type karo..."></textarea></div>
+      <div class="ig"><label class="il">OPTION A</label><input class="ii" id="q-oa" placeholder="Option A" autocomplete="off"></div>
+      <div class="ig"><label class="il">OPTION B</label><input class="ii" id="q-ob" placeholder="Option B" autocomplete="off"></div>
+      <div class="ig"><label class="il">OPTION C</label><input class="ii" id="q-oc" placeholder="Option C" autocomplete="off"></div>
+      <div class="ig"><label class="il">OPTION D</label><input class="ii" id="q-od" placeholder="Option D" autocomplete="off"></div>
+      <div class="ig"><label class="il">CORRECT ANSWER</label><select class="is" id="q-ans"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
+      <div class="ig"><label class="il">EXPLANATION (Optional)</label><textarea class="it" id="q-exp" placeholder="Solution / explanation..." style="min-height:60px"></textarea></div>
+      <button class="btn btn-p btn-full" onclick="saveManualQ()">Save Question</button>
+    </div>
+
+    <!-- ── BULK TAB ── -->
+    <div id="tab-bulk-body" style="display:none">
+      <!-- Common subject & chapter for all bulk questions -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div class="ig" style="margin:0"><label class="il">SUBJECT</label><select class="is" id="bq-subj"><option value="p">⚛ Physics</option><option value="g">🧪 Chemistry</option><option value="r">∑ Mathematics</option></select></div>
+        <div class="ig" style="margin:0"><label class="il">CHAPTER</label><input class="ii" id="bq-chapter" placeholder="e.g. Kinematics" autocomplete="off"></div>
+      </div>
+
+      <!-- Queue counter -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <span style="font-size:11px;font-family:var(--fm);color:var(--txt3)">QUESTIONS IN QUEUE</span>
+        <span id="bulk-counter" style="font-size:14px;font-weight:800;color:var(--ap);font-family:var(--fm)">0</span>
+      </div>
+
+      <!-- Queue preview -->
+      <div id="bulk-queue-preview" style="max-height:120px;overflow-y:auto;margin-bottom:12px"></div>
+
+      <!-- Form for each question -->
+      <div style="background:var(--s2);border-radius:12px;padding:14px;border:1px solid var(--b2)">
+        <div style="font-size:10px;font-family:var(--fm);color:var(--ap);letter-spacing:1.5px;margin-bottom:10px">ADD NEXT QUESTION</div>
+        <div class="ig"><label class="il">QUESTION</label><textarea class="it" id="bq-text" placeholder="Question yahan type karo..." style="min-height:70px"></textarea></div>
+        <div class="ig"><label class="il">OPTION A</label><input class="ii" id="bq-oa" placeholder="Option A" autocomplete="off"></div>
+        <div class="ig"><label class="il">OPTION B</label><input class="ii" id="bq-ob" placeholder="Option B" autocomplete="off"></div>
+        <div class="ig"><label class="il">OPTION C</label><input class="ii" id="bq-oc" placeholder="Option C" autocomplete="off"></div>
+        <div class="ig"><label class="il">OPTION D</label><input class="ii" id="bq-od" placeholder="Option D" autocomplete="off"></div>
+        <div class="ig"><label class="il">CORRECT ANSWER</label>
+          <select class="is" id="bq-ans"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+        </div>
+        <div class="ig"><label class="il">EXPLANATION (Optional)</label><textarea class="it" id="bq-exp" placeholder="Solution..." style="min-height:50px"></textarea></div>
+        <button class="btn btn-o btn-full btn-sm" onclick="addToBulkQueue()" style="border-color:var(--ap);color:var(--ap)">＋ Queue Mein Add Karo</button>
+      </div>
+
+      <div style="height:10px"></div>
+      <button class="btn btn-p btn-full" id="bulk-save-btn" onclick="saveBulkQ()" style="opacity:.4;pointer-events:none">💾 Sab Save Karo (<span id="bulk-save-count">0</span>)</button>
+      <div style="margin-top:8px;font-size:11px;color:var(--txt3);font-family:var(--fm);text-align:center">Pehle queue mein add karo, phir ek saath save karo</div>
+    </div>
+
+    <!-- ── JSON IMPORT TAB ── -->
+    <div id="tab-ai-body" style="display:none">
+
+      <!-- Subject + Chapter pehle select karo -->
+      <div style="background:rgba(79,138,255,.07);border:1px solid rgba(79,138,255,.2);border-radius:10px;padding:12px 14px;margin-bottom:12px">
+        <div style="font-size:10px;font-family:var(--fm);color:var(--ap);letter-spacing:1.5px;margin-bottom:10px">STEP 1 — SUBJECT & CHAPTER SELECT KARO</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="ig" style="margin:0"><label class="il">SUBJECT</label><select class="is" id="ji-subj"><option value="p">⚛ Physics</option><option value="g">🧪 Chemistry</option><option value="r">∑ Mathematics</option></select></div>
+          <div class="ig" style="margin:0"><label class="il">CHAPTER</label><input class="ii" id="ji-chapter" placeholder="e.g. Kinematics" autocomplete="off"></div>
+        </div>
+      </div>
+
+      <!-- File upload OR paste -->
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="btn btn-p btn-sm" style="flex:1" onclick="ge('json-file-inp').click()">📁 JSON File Upload</button>
+        <input type="file" id="json-file-inp" accept=".json" style="display:none" onchange="loadJsonFile(event)">
+        <button class="btn btn-o btn-sm" style="flex:1" onclick="toggleJsonPaste()">✏ Paste JSON</button>
+      </div>
+
+      <div id="json-paste-area" style="display:none">
+        <div class="ig">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+            <label class="il" style="margin:0">JSON PASTE KARO</label>
+            <button onclick="clearJsonPaste()" style="background:rgba(255,79,109,.12);border:1px solid rgba(255,79,109,.3);color:var(--ar);font-size:11px;font-weight:700;padding:3px 10px;border-radius:6px;cursor:pointer">🗑 Clear</button>
+          </div>
+          <textarea class="it" id="json-paste-inp" placeholder='[{"q":"...","options":{"1":"A","2":"B","3":"C","4":"D"},"answer":1}]' style="min-height:140px;font-family:var(--fm);font-size:11px"></textarea>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div id="json-preview" style="display:none;margin-bottom:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <span style="font-size:10px;font-family:var(--fm);color:var(--txt3);letter-spacing:1.5px">PREVIEW</span>
+          <span id="json-preview-count" style="font-size:13px;font-weight:800;color:var(--ag);font-family:var(--fm)">0 questions</span>
+        </div>
+        <div id="json-preview-list" style="max-height:160px;overflow-y:auto"></div>
+      </div>
+
+      <!-- Error box -->
+      <div id="json-error" style="display:none;background:rgba(255,79,109,.1);border:1px solid rgba(255,79,109,.3);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:var(--ar);font-family:var(--fm)"></div>
+
+      <button class="btn btn-p btn-full" id="json-import-btn" onclick="importJsonQ()" style="opacity:.4;pointer-events:none">
+        💾 Import Karo (<span id="json-import-count">0</span> questions)
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM SUBMIT -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-title">Test Submit Karo?</div>
+    <div class="confirm-msg" id="confirm-msg">Kuch questions unattempted hain. Pakka submit karna hai?</div>
+    <div class="confirm-btns">
+      <button class="btn btn-o btn-full" onclick="closeConfirm()">Wapas Jao</button>
+      <button class="btn btn-r btn-full" onclick="submitTest()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  AIR HUNTER — MERGED APP
+// ═══════════════════════════════════════════════
+
+// ─── STORAGE ─────────────────────────────────
+const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+// ─── CHAPTER DATA ─────────────────────────────
+const CHAPTERS = {
+  p:[
+    {id:'p1',name:'Kinematics',subtopics:['Distance & Displacement','Speed & Velocity','Acceleration','Equations of Motion','Projectile Motion','Relative Motion','Circular Motion']},
+    {id:'p2',name:'Laws of Motion',subtopics:['Newton\'s 1st Law','Newton\'s 2nd Law','Newton\'s 3rd Law','Free Body Diagram','Friction','Tension & Pulley']},
+    {id:'p3',name:'Work, Energy & Power',subtopics:['Work Done','Kinetic Energy','Potential Energy','Work-Energy Theorem','Power','Conservation of Energy']},
+    {id:'p4',name:'Rotational Motion',subtopics:['Moment of Inertia','Torque','Angular Momentum','Rolling Motion','Theorems of MI']},
+    {id:'p5',name:'Gravitation',subtopics:['Kepler\'s Laws','Universal Gravitation','Gravitational PE','Satellites','Escape Velocity']},
+    {id:'p6',name:'Thermodynamics',subtopics:['Zeroth Law','1st Law','2nd Law','Carnot Engine','Heat Engines','Entropy']},
+    {id:'p7',name:'Electrostatics',subtopics:['Coulomb\'s Law','Electric Field','Gauss\'s Law','Electric Potential','Capacitors']},
+    {id:'p8',name:'Current Electricity',subtopics:['Ohm\'s Law','Kirchhoff\'s Laws','Wheatstone Bridge','Meter Bridge','Potentiometer']},
+    {id:'p9',name:'Magnetism',subtopics:['Biot-Savart Law','Ampere\'s Law','Magnetic Force','EMI','AC Circuits']},
+    {id:'p10',name:'Optics',subtopics:['Reflection','Refraction','Lens Formula','Wave Optics','Young\'s Double Slit']},
+    {id:'p11',name:'Modern Physics',subtopics:['Photoelectric Effect','de Broglie','Bohr Model','Radioactivity','Nuclear Reactions']},
+    {id:'p12',name:'Waves',subtopics:['Wave Motion','Sound Waves','Standing Waves','Doppler Effect','Superposition']},
+  ],
+  g:[
+    {id:'g1',name:'Atomic Structure',subtopics:['Bohr Model','Quantum Numbers','Orbitals','Electronic Config','Aufbau Principle']},
+    {id:'g2',name:'Chemical Bonding',subtopics:['Ionic Bonding','Covalent Bonding','VSEPR Theory','Hybridization','MO Theory']},
+    {id:'g3',name:'States of Matter',subtopics:['Gas Laws','Ideal Gas','Real Gas','Van der Waals','Liquids & Solids']},
+    {id:'g4',name:'Thermodynamics',subtopics:['Enthalpy','Entropy','Gibbs Energy','Hess\'s Law','Bond Enthalpies']},
+    {id:'g5',name:'Equilibrium',subtopics:['Kc & Kp','Le Chatelier\'s Principle','Ionic Equilibrium','pH','Buffer Solutions']},
+    {id:'g6',name:'Electrochemistry',subtopics:['Redox Reactions','EMF','Nernst Equation','Faraday\'s Laws','Batteries']},
+    {id:'g7',name:'Organic Reactions',subtopics:['Substitution','Addition','Elimination','Named Reactions','Mechanisms']},
+    {id:'g8',name:'Coordination Compounds',subtopics:['Werner Theory','Nomenclature','Crystal Field Theory','Isomerism','Stability']},
+    {id:'g9',name:'Biomolecules',subtopics:['Carbohydrates','Proteins','Nucleic Acids','Lipids','Enzymes']},
+    {id:'g10',name:'Surface Chemistry',subtopics:['Adsorption','Catalysis','Colloids','Emulsions','Micelles']},
+  ],
+  r:[
+    {id:'r1',name:'Sets & Relations',subtopics:['Set Operations','Venn Diagrams','Relations','Functions','Types of Functions']},
+    {id:'r2',name:'Complex Numbers',subtopics:['Algebra of Complex','Modulus & Argument','Polar Form','De Moivre\'s Theorem','Roots of Unity']},
+    {id:'r3',name:'Quadratic Equations',subtopics:['Roots & Discriminant','Sum & Product of Roots','Nature of Roots','Quadratic Inequalities']},
+    {id:'r4',name:'Sequences & Series',subtopics:['AP','GP','HP','Arithmetic-Geometric','Sum of Special Series']},
+    {id:'r5',name:'Trigonometry',subtopics:['Trigonometric Ratios','Identities','Inverse Trig','Equations','Properties of Triangle']},
+    {id:'r6',name:'Limits & Continuity',subtopics:['Limit Definition','Standard Limits','L\'Hôpital\'s Rule','Continuity','Differentiability']},
+    {id:'r7',name:'Differentiation',subtopics:['Chain Rule','Product Rule','Implicit Differentiation','Parametric','Higher Derivatives']},
+    {id:'r8',name:'Integration',subtopics:['Standard Forms','Substitution','By Parts','Partial Fractions','Definite Integrals']},
+    {id:'r9',name:'Matrices',subtopics:['Matrix Operations','Determinants','Inverse','System of Equations','Cayley-Hamilton']},
+    {id:'r10',name:'3D Geometry',subtopics:['Direction Cosines','Equation of Line','Plane','Angle Between','Distance Formulas']},
+    {id:'r11',name:'Conic Sections',subtopics:['Circle','Parabola','Ellipse','Hyperbola','General Equation']},
+    {id:'r12',name:'Probability',subtopics:['Classical Probability','Conditional','Bayes\' Theorem','Distributions','Expectation']},
+  ]
+};
+
+// chapter names only (for test engine)
+const CH_NAMES = {
+  p: CHAPTERS.p.map(c=>c.name),
+  g: CHAPTERS.g.map(c=>c.name),
+  r: CHAPTERS.r.map(c=>c.name)
+};
+const SUBJ_NAMES={p:'Physics',g:'Chemistry',r:'Mathematics',all:'Full Mock'};
+const SUBJ_COLORS={p:'var(--ap)',g:'var(--ag)',r:'var(--ar)',all:'var(--am)'};
+
+// ─── PREP APP STATE ───────────────────────────
+let ST = {
+  tasks:    LS.g('jee2_tasks',[]),
+  backlog:  LS.g('jee2_backlog',[]),
+  notes:    LS.g('jee2_notes',[]),
+  formulas: LS.g('jee2_formulas',[]),
+  mocks:    LS.g('jee2_mocks',[]),
+  revision: LS.g('jee2_revision',[]),
+  streak:   LS.g('jee2_streak',{days:[],count:0}),
+  scores:   LS.g('jee2_scores',{p:null,c:null,m:null}),
+  chapters: LS.g('jee2_chapters',{}),
+  pracSubj: 'p',
+  formSubj: 'p',
+  noteSubj: 'p',
+  curPage:  'home',
+  curSubPage:'revision',
+  timerSecs:25*60,
+  timerRunning:false,
+  timerInt:null,
+  openChapterId:null,
+};
+function sv(k){LS.s('jee2_'+k,ST[k])}
+
+// ─── TEST ENGINE STATE ────────────────────────
+let bank      = LS.g('jte_bank',[]);
+let attempts  = LS.g('jte_attempts',[]);
+let testSetup = {subj:null,chapters:[],timerMins:30};
+let curSubPage2 = 'home';
+let T = {qs:[],idx:0,answers:{},marked:{},timerSecs:0,timerInt:null,startTime:null,testName:'',subj:'',chapters:[],timerMins:0};
+
+// ─── UTILS ────────────────────────────────────
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const today=()=>new Date().toISOString().split('T')[0];
+const todayStr=()=>new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const nowStr=()=>{const n=new Date();return n.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' '+n.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});}
+const fmtD=(d)=>{if(!d)return'';const dt=new Date(d+'T00:00:00');return dt.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+const ge=id=>document.getElementById(id);
+
+// ─── STREAK ───────────────────────────────────
+function markToday(){
+  const t=today();
+  if(!ST.streak.days.includes(t)){
+    ST.streak.days.push(t);
+    let cnt=0,d=new Date();
+    while(true){const s=d.toISOString().split('T')[0];if(ST.streak.days.includes(s)){cnt++;d.setDate(d.getDate()-1)}else break;}
+    ST.streak.count=cnt;sv('streak');
+  }
+}
+function renderStreak(){
+  const cal=ge('streak-cal');if(!cal)return;
+  cal.innerHTML='';
+  const now=new Date();
+  for(let i=6;i>=0;i--){
+    const d=new Date(now);d.setDate(d.getDate()-i);
+    const ds=d.toISOString().split('T')[0];
+    const div=document.createElement('div');
+    div.className='sday '+(i===0?'today':ST.streak.days.includes(ds)?'done':'miss');
+    div.textContent=d.getDate();
+    cal.appendChild(div);
+  }
+  const sc=ge('streak-count');if(sc)sc.textContent=ST.streak.count+'d';
+  const ss=ge('s-streak');if(ss)ss.textContent=ST.streak.count;
+}
+
+// ─── PAGE NAVIGATION ──────────────────────────
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.bn').forEach(x=>x.classList.remove('on'));
+  ge('page-'+p).classList.add('on');
+  const bn=ge('bn-'+p);if(bn)bn.classList.add('on');
+  ST.curPage=p;
+  const fab=ge('fab');
+  const fabPages=['more'];
+  if(fab)fab.className='fab'+(fabPages.includes(p)?'':' hide');
+  const renders={
+    home:renderHome,
+    practice:renderChapterList,
+    more:renderMore,
+    testsetup:renderTestHome
+  };
+  if(renders[p])renders[p]();
+}
+
+function showSubPage(sp){
+  document.querySelectorAll('.subpage').forEach(x=>x.style.display='none');
+  ge('sub-'+sp).style.display='block';
+  ST.curSubPage=sp;
+  if(sp==='backlog')renderBacklog();
+  if(sp==='formulas')renderFormulas();
+  if(sp==='notes')renderNotes();
+  if(sp==='revision')renderRevision();
+  if(sp==='mocks')renderMocks();
+  if(sp==='analytics')renderAnalytics();
+}
+
+function showSubPage2(sp){
+  document.querySelectorAll('.subpage2').forEach(x=>x.style.display='none');
+  ge('sub2-'+sp).style.display='block';
+  curSubPage2=sp;
+  if(sp==='bank')renderBank();
+  if(sp==='history')renderHistory();
+  if(sp==='home')renderTestHome();
+  if(sp==='quicktest'){qtParsedQ=[];ge('qt-json-inp').value='';ge('qt-status').style.display='none';const btn=ge('qt-start-btn');btn.style.opacity='.4';btn.style.pointerEvents='none';ge('qt-q-count').textContent='';qtSelectTimer(30);}
+}
+
+// ─── HOME ─────────────────────────────────────
+function renderHome(){
+  const scores=[['s-p',ST.scores.p,'%'],['s-c',ST.scores.c,'%'],['s-m',ST.scores.m,'%']];
+  scores.forEach(([id,val,suf])=>{const e=ge(id);if(e)e.textContent=val!==null?(val+suf):'—'});
+  renderStreak();
+  ge('date-disp').textContent=new Date().toDateString().toUpperCase();
+  const tw=ge('home-tasks');
+  if(!ST.tasks.length){tw.innerHTML='<div class="empty"><span class="empty-icon">📋</span><span class="empty-text">Koi task nahi. Add karo!</span></div>';ge('task-count-badge').textContent='0/0';return}
+  const done=ST.tasks.filter(t=>t.done).length;
+  ge('task-count-badge').textContent=done+'/'+ST.tasks.length;
+  tw.innerHTML=ST.tasks.map(t=>`<div class="task-item${t.done?' done':''}" onclick="toggleTask('${t.id}')"><div class="task-check">${t.done?'✓':''}</div><span class="task-name">${t.name}</span><span class="task-subj">${t.subj.slice(0,4).toUpperCase()}</span><button class="task-del" onclick="delTask(event,'${t.id}')">×</button></div>`).join('');
+  const bw=ge('home-backlog');
+  const hi=ST.backlog.filter(b=>b.prio==='high').slice(0,4);
+  if(!hi.length){bw.innerHTML='<div class="empty"><span class="empty-icon">🎉</span><span class="empty-text">High priority backlog clear hai!</span></div>';return}
+  bw.innerHTML=hi.map(b=>`<div class="bl-item ${b.prio}"><span class="badge high">HIGH</span><span class="bl-text">${b.topic}</span><span class="bl-due">${b.subj.slice(0,4)}</span></div>`).join('');
+}
+
+window.toggleTask=(id)=>{const t=ST.tasks.find(x=>x.id===id);if(t){t.done=!t.done;sv('tasks');renderHome()}}
+window.delTask=(e,id)=>{e.stopPropagation();ST.tasks=ST.tasks.filter(x=>x.id!==id);sv('tasks');renderHome()}
+window.saveTask=()=>{
+  const n=ge('ti-name').value.trim(),s=ge('ti-subj').value;
+  if(!n)return;
+  ST.tasks.push({id:uid(),name:n,subj:s,done:false,addedAt:nowStr()});
+  sv('tasks');closeModal('task-modal');ge('ti-name').value='';renderHome();
+}
+window.saveScores=()=>{
+  const p=parseInt(ge('sp').value),c=parseInt(ge('sc2').value),m=parseInt(ge('sm').value);
+  if(!isNaN(p))ST.scores.p=p;if(!isNaN(c))ST.scores.c=c;if(!isNaN(m))ST.scores.m=m;
+  sv('scores');closeModal('score-modal');ge('sp').value='';ge('sc2').value='';ge('sm').value='';renderHome();
+}
+
+// ─── CHAPTERS ────────────────────────────────
+function getSubjColor(s){return{p:'p',g:'g',r:'r'}[s]}
+function getChapProgress(chId){
+  const cdata=ST.chapters[chId];if(!cdata||!cdata.subtopics)return 0;
+  const ch=getAllChapById(chId);if(!ch)return 0;
+  const total=ch.subtopics.length;if(!total)return 0;
+  const done=ch.subtopics.filter(s=>cdata.subtopics[s]).length;
+  return Math.round(done/total*100);
+}
+function getAllChapById(id){for(const s of Object.values(CHAPTERS)){const c=s.find(x=>x.id===id);if(c)return c}return null;}
+function renderChapterList(){
+  const s=ST.pracSubj;const list=ge('chapter-list');if(!list)return;
+  const cl=getSubjColor(s);
+  list.innerHTML=CHAPTERS[s].map(ch=>{
+    const prog=getChapProgress(ch.id);
+    const cdata=ST.chapters[ch.id];const target=cdata?.target;
+    const meta=target?`Target: ${target} days`:'Tap to open & set target';
+    const col=cl==='p'?'var(--ap)':cl==='g'?'var(--ag)':'var(--ar)';
+    return`<div class="ch-item ${cl}" onclick="openChapter('${ch.id}')">
+      <div class="ch-dot" style="background:${col}"></div>
+      <div class="ch-info"><div class="ch-name">${ch.name}</div><div class="ch-meta">${meta} · ${ch.subtopics.length} topics</div></div>
+      <div class="ch-prog-wrap">
+        <div class="ch-prog-num" style="color:${col}">${prog}%</div>
+        <div class="ch-prog-bar"><div class="ch-prog-fill" style="width:${prog}%;background:${col}"></div></div>
+      </div>
+      <div class="ch-arrow">›</div>
+    </div>`;
+  }).join('');
+}
+
+function switchSubj(s,el2,ctx){
+  const pg=ctx==='prac'?'#page-practice .chip':ctx==='form'?'#page-formulas .chip':'#page-notes .chip';
+  document.querySelectorAll(pg).forEach(c=>c.classList.remove('on'));
+  el2.classList.add('on');
+  if(ctx==='prac'){ST.pracSubj=s;renderChapterList()}
+  else if(ctx==='form'){ST.formSubj=s;renderFormulas()}
+  else{ST.noteSubj=s;renderNotes()}
+}
+window.switchSubj=switchSubj;
+
+function switchMoreSubj(s,ctx,el){
+  if(ctx==='form'){
+    document.querySelectorAll('[id^="more-fchip-"]').forEach(c=>c.classList.remove('on'));
+    el.classList.add('on');
+    ST.formSubj=s;renderFormulas();
+  } else {
+    document.querySelectorAll('[id^="more-nchip-"]').forEach(c=>c.classList.remove('on'));
+    el.classList.add('on');
+    ST.noteSubj=s;renderNotes();
+  }
+}
+window.switchMoreSubj=switchMoreSubj;
+
+function openChapter(id){
+  ST.openChapterId=id;
+  const ch=getAllChapById(id);if(!ch)return;
+  const subj=Object.keys(CHAPTERS).find(s=>CHAPTERS[s].some(c=>c.id===id));
+  const subjNames={p:'Physics',g:'Chemistry',r:'Mathematics'};
+  ge('chap-name-title').textContent=ch.name;
+  ge('chap-sub-title').textContent=subjNames[subj]||'';
+  renderChapBody(id,ch,subj);
+  const pg=ge('page-chapter');
+  pg.classList.add('on');pg.scrollTop=0;
+}
+window.openChapter=openChapter;
+
+function closeChapter(){ge('page-chapter').classList.remove('on');renderChapterList()}
+window.closeChapter=closeChapter;
+
+function renderChapBody(id,ch,subj){
+  const cdata=ST.chapters[id]||{target:null,subtopics:{}};
+  const cl=subj==='p'?'var(--ap)':subj==='g'?'var(--ag)':'var(--ar)';
+  const total=ch.subtopics.length;
+  const done=ch.subtopics.filter(s=>cdata.subtopics[s]).length;
+  const pct=total?Math.round(done/total*100):0;
+  const r=42,circ=2*Math.PI*r,offset=circ-(pct/100*circ);
+  let html=`
+  <div class="progress-ring-wrap">
+    <svg class="ring-svg" width="100" height="100" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--b1)" stroke-width="8"/>
+      <circle cx="50" cy="50" r="${r}" fill="none" stroke="${cl}" stroke-width="8"
+        stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"
+        transform="rotate(-90 50 50)" style="transition:stroke-dashoffset .6s ease"/>
+    </svg>
+    <div class="ring-info">
+      <div class="ring-pct" style="color:${cl}">${pct}%</div>
+      <div class="ring-label">COMPLETED</div>
+      <div class="ring-fraction">${done} / ${total} topics</div>
+    </div>
+  </div>
+  <div class="target-box">
+    <div class="target-box-title">📅 Completion Target</div>`;
+  if(cdata.target){
+    html+=`<div class="target-display"><span class="target-display-text">🎯 ${cdata.target} days target set</span><span class="target-display-edit" onclick="editTarget('${id}')">Change</span></div>`;
+  } else {
+    html+=`<div class="target-row"><input class="target-inp" id="target-inp-${id}" type="number" min="1" max="365" placeholder="Days to complete (e.g. 7)"><button class="target-save" onclick="saveTarget('${id}')">Set Target</button></div>`;
+  }
+  html+=`</div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><span class="section-label" style="margin-bottom:0">SUBTOPICS</span><span style="font-size:11px;color:var(--txt3);font-family:var(--fm)">${done}/${total} done</span></div>`;
+  ch.subtopics.forEach(sub=>{
+    const isDone=!!cdata.subtopics[sub];
+    html+=`<div class="subtopic-item${isDone?' done':''}" onclick="toggleSub('${id}','${sub.replace(/'/g,"\\'")}')">
+      <div class="sub-check">${isDone?'✓':''}</div>
+      <div class="sub-info"><div class="sub-name">${sub}</div></div>
+    </div>`;
+  });
+  html+=`<div style="margin-top:14px"><span class="section-label">ADD CUSTOM SUBTOPIC</span>
+    <div class="add-subtopic-row">
+      <input class="sub-inp" id="sub-inp-${id}" placeholder="e.g. Center of Mass" autocomplete="off">
+      <button class="sub-add-btn" onclick="addCustomSub('${id}')">Add</button>
+    </div>
+  </div>`;
+  ge('chap-body').innerHTML=html;
+}
+
+window.toggleSub=(chapId,sub)=>{
+  if(!ST.chapters[chapId])ST.chapters[chapId]={target:null,subtopics:{}};
+  ST.chapters[chapId].subtopics[sub]=!ST.chapters[chapId].subtopics[sub];
+  sv('chapters');
+  const ch=getAllChapById(chapId);
+  const subj=Object.keys(CHAPTERS).find(s=>CHAPTERS[s].some(c=>c.id===chapId));
+  renderChapBody(chapId,ch,subj);
+}
+window.saveTarget=(chapId)=>{
+  const inp=ge('target-inp-'+chapId);if(!inp)return;
+  const days=parseInt(inp.value);if(!days||days<1){alert('Valid days daalo!');return}
+  if(!ST.chapters[chapId])ST.chapters[chapId]={target:null,subtopics:{}};
+  ST.chapters[chapId].target=days;sv('chapters');
+  const ch=getAllChapById(chapId);
+  const subj=Object.keys(CHAPTERS).find(s=>CHAPTERS[s].some(c=>c.id===chapId));
+  renderChapBody(chapId,ch,subj);
+}
+window.editTarget=(chapId)=>{
+  if(!ST.chapters[chapId])return;
+  ST.chapters[chapId].target=null;sv('chapters');
+  const ch=getAllChapById(chapId);
+  const subj=Object.keys(CHAPTERS).find(s=>CHAPTERS[s].some(c=>c.id===chapId));
+  renderChapBody(chapId,ch,subj);
+}
+window.addCustomSub=(chapId)=>{
+  const inp=ge('sub-inp-'+chapId);if(!inp)return;
+  const name=inp.value.trim();if(!name)return;
+  const ch=getAllChapById(chapId);if(!ch)return;
+  if(!ch.subtopics.includes(name))ch.subtopics.push(name);
+  inp.value='';LS.s('jee2_custom_'+chapId,ch.subtopics);
+  const subj=Object.keys(CHAPTERS).find(s=>CHAPTERS[s].some(c=>c.id===chapId));
+  renderChapBody(chapId,ch,subj);
+}
+
+// ─── BACKLOG ─────────────────────────────────
+function renderBacklog(){
+  ['high','med','low'].forEach(p=>{
+    const w=ge('bl-'+p);if(!w)return;
+    const items=ST.backlog.filter(b=>b.prio===p);
+    if(!items.length){w.innerHTML='<div style="padding:8px 0;font-size:11px;color:var(--txt3);font-family:var(--fm)">Nothing here ✓</div>';return}
+    w.innerHTML=items.map(b=>`<div class="bl-item ${p}"><span class="badge ${p}">${p.toUpperCase()}</span><div style="flex:1;min-width:0"><span class="bl-text">${b.topic}</span>${b.addedAt?`<div style="font-size:9px;color:var(--txt3);font-family:var(--fm);margin-top:2px">🕐 ${b.addedAt}</div>`:''}</div><span class="bl-due">${b.subj.slice(0,4)}${b.due?' · '+fmtD(b.due):''}</span><button class="bl-del" onclick="delBacklog('${b.id}')">×</button></div>`).join('');
+  });
+  const t=ge('bl-total');if(t)t.textContent=ST.backlog.length+' PENDING';
+}
+window.delBacklog=(id)=>{ST.backlog=ST.backlog.filter(x=>x.id!==id);sv('backlog');renderBacklog();renderHome()}
+window.saveBacklog=()=>{
+  const topic=ge('bl-topic').value.trim();if(!topic){alert('Topic name daalo!');return}
+  ST.backlog.push({id:uid(),topic,subj:ge('bl-subj').value,prio:ge('bl-prio').value,due:ge('bl-due').value,addedAt:nowStr()});
+  sv('backlog');closeModal('bl-modal');ge('bl-topic').value='';ge('bl-due').value='';renderBacklog();renderHome();
+}
+
+// ─── FORMULAS ────────────────────────────────
+function renderFormulas(){
+  const w=ge('formula-list');if(!w)return;
+  const items=ST.formulas.filter(f=>f.subj===ST.formSubj);
+  if(!items.length){w.innerHTML='<div class="empty"><span class="empty-icon">∑</span><span class="empty-text">Koi formula nahi. Add karo!</span></div>';return}
+  w.innerHTML=items.map(f=>`<div class="formula-card"><button class="fdel" onclick="delFormula('${f.id}')">×</button><div class="formula-name">${f.name}</div><div class="formula-eq">${f.eq}</div>${f.addedAt?`<div style="font-size:9px;color:var(--txt3);font-family:var(--fm);margin-top:6px">🕐 ${f.addedAt}</div>`:''}</div>`).join('');
+}
+window.delFormula=(id)=>{ST.formulas=ST.formulas.filter(x=>x.id!==id);sv('formulas');renderFormulas()}
+window.saveFormula=()=>{
+  const n=ge('fi-name').value.trim(),eq=ge('fi-eq').value.trim(),s=ge('fi-subj').value;
+  if(!n||!eq){alert('Sab fields bhar!');return}
+  ST.formulas.push({id:uid(),subj:s,name:n.toUpperCase(),eq,addedAt:nowStr()});
+  sv('formulas');closeModal('form-modal');ge('fi-name').value='';ge('fi-eq').value='';renderFormulas();
+}
+
+// ─── NOTES ───────────────────────────────────
+function renderNotes(){
+  const w=ge('notes-list');if(!w)return;
+  const items=ST.notes.filter(n=>n.subj===ST.noteSubj);
+  if(!items.length){w.innerHTML='<div class="empty"><span class="empty-icon">📋</span><span class="empty-text">Koi note nahi. Add karo!</span></div>';return}
+  w.innerHTML=items.map(n=>`<div class="note-card ${n.subj}"><button class="ndel" onclick="delNote('${n.id}')">×</button><div class="note-tag">${{p:'PHYSICS',g:'CHEMISTRY',r:'MATHEMATICS'}[n.subj]}</div><div class="note-title">${n.title}</div><div class="note-body">${n.body}</div>${n.addedAt?`<div style="font-size:9px;color:var(--txt3);font-family:var(--fm);margin-top:6px">🕐 ${n.addedAt}</div>`:''}</div>`).join('');
+}
+window.delNote=(id)=>{ST.notes=ST.notes.filter(x=>x.id!==id);sv('notes');renderNotes()}
+window.saveNote=()=>{
+  const title=ge('ni-title').value.trim(),body=ge('ni-body').value.trim(),subj=ge('ni-subj').value;
+  if(!title){alert('Title chahiye!');return}
+  ST.notes.push({id:uid(),subj,title,body,addedAt:nowStr()});sv('notes');closeModal('note-modal');ge('ni-title').value='';ge('ni-body').value='';renderNotes();
+}
+
+// ─── MORE PAGE ───────────────────────────────
+function renderMore(){showSubPage(ST.curSubPage==='revision'||ST.curSubPage==='mocks'||ST.curSubPage==='timer'||ST.curSubPage==='analytics'||ST.curSubPage==='backlog'||ST.curSubPage==='formulas'||ST.curSubPage==='notes'?ST.curSubPage:'backlog')}
+
+// ─── REVISION ────────────────────────────────
+function renderRevision(){
+  const w=ge('rev-list');if(!w)return;
+  if(!ST.revision.length){w.innerHTML='<div class="empty"><span class="empty-icon">🔁</span><span class="empty-text">Koi revision topic nahi.</span></div>';return}
+  const sCol={Physics:'var(--ap)',Chemistry:'var(--ag)',Mathematics:'var(--ar)'};
+  w.innerHTML=ST.revision.map(r=>`<div class="rev-item"><div class="ch-dot" style="background:${sCol[r.subj]||'var(--ap)'}"></div><div class="rev-main"><div class="rev-name">${r.topic}</div><div class="rev-meta">${r.subj} · Every ${r.interval}d</div></div><button class="rev-btn${r.done?' done':''}" onclick="markRevised('${r.id}')">${r.done?'✓ Done':'Revise'}</button><button class="rev-del" onclick="delRevision('${r.id}')">×</button></div>`).join('');
+}
+window.markRevised=(id)=>{const r=ST.revision.find(x=>x.id===id);if(r){r.done=!r.done;sv('revision');renderRevision()}}
+window.delRevision=(id)=>{ST.revision=ST.revision.filter(x=>x.id!==id);sv('revision');renderRevision()}
+window.saveRevision=()=>{
+  const topic=ge('ri-topic').value.trim();if(!topic){alert('Topic name daalo!');return}
+  ST.revision.push({id:uid(),topic,subj:ge('ri-subj').value,interval:parseInt(ge('ri-interval').value)||1,done:false,addedAt:nowStr()});
+  sv('revision');closeModal('rev-modal');ge('ri-topic').value='';renderRevision();
+}
+
+// ─── MOCKS ───────────────────────────────────
+function renderMocks(){
+  const list=ge('mock-list');const trend=ge('mock-trend');if(!list)return;
+  if(!ST.mocks.length){list.innerHTML='<div class="empty"><span class="empty-icon">🎯</span><span class="empty-text">Koi mock result nahi.</span></div>';if(trend)trend.innerHTML='';return}
+  const sorted=[...ST.mocks].sort((a,b)=>b.date.localeCompare(a.date));
+  list.innerHTML=sorted.map(m=>{
+    const pct=Math.round(m.score/m.total*100);
+    const col=pct>=70?'var(--ag)':pct>=55?'var(--ay)':'var(--ar)';
+    return`<div class="mock-row"><div class="mock-score" style="color:${col}">${m.score}</div><div class="mock-info"><div class="mock-name">${m.name}</div><div class="mock-meta">${fmtD(m.date)} · /${m.total}${m.rank?' · AIR '+m.rank:''}</div></div><button class="mock-del" onclick="delMock('${m.id}')">×</button></div>`;
+  }).join('');
+  if(trend&&sorted.length>0){
+    trend.innerHTML='<span class="section-label" style="margin-bottom:8px;display:block">SCORE TREND</span>'+
+    sorted.slice(0,5).reverse().map(m=>{const pct=Math.round(m.score/m.total*100);const col=pct>=70?'var(--ag)':pct>=55?'var(--ay)':'var(--ar)';return`<div class="pbar-row"><span class="pbar-label">${fmtD(m.date)}</span><div class="pbar-track"><div class="pbar-fill" style="width:${pct}%;background:${col}"></div></div><span class="pbar-val" style="color:${col}">${m.score}</span></div>`;}).join('');
+  }
+}
+window.delMock=(id)=>{ST.mocks=ST.mocks.filter(x=>x.id!==id);sv('mocks');renderMocks();renderAnalytics()}
+window.saveMock=()=>{
+  const name=ge('mi-name').value.trim(),score=parseInt(ge('mi-score').value),total=parseInt(ge('mi-total').value)||300;
+  if(!name||isNaN(score)){alert('Name aur score chahiye!');return}
+  ST.mocks.push({id:uid(),name,date:ge('mi-date').value||today(),score,total,rank:ge('mi-rank').value.trim()});
+  sv('mocks');closeModal('mock-modal');ge('mi-name').value='';ge('mi-score').value='';ge('mi-rank').value='';ge('mi-date').value='';renderMocks();renderAnalytics();
+}
+
+// ─── ANALYTICS ───────────────────────────────
+function renderAnalytics(){
+  const as=ge('an-streak');if(as)as.textContent=ST.streak.count;
+  if(ST.mocks.length){
+    const avg=Math.round(ST.mocks.reduce((a,m)=>a+m.score/m.total*100,0)/ST.mocks.length);
+    const best=ST.mocks.reduce((a,m)=>m.score>a.score?m:a,ST.mocks[0]);
+    const aa=ge('an-avg');if(aa)aa.textContent=avg+'%';
+    const ab=ge('an-best');if(ab)ab.textContent=best.score;
+  }
+  const bars=ge('an-bars');
+  if(bars){
+    const sc=[{l:'Physics',v:ST.scores.p,c:'var(--ap)'},{l:'Chemistry',v:ST.scores.c,c:'var(--ag)'},{l:'Maths',v:ST.scores.m,c:'var(--ar)'}];
+    bars.innerHTML=sc.map(s=>`<div class="pbar-row"><span class="pbar-label">${s.l}</span><div class="pbar-track"><div class="pbar-fill" style="width:${s.v||0}%;background:${s.c}"></div></div><span class="pbar-val" style="color:${s.c}">${s.v!==null?(s.v+'%'):'—'}</span></div>`).join('');
+  }
+  const ww=ge('an-weak');
+  if(ww){
+    const allCh=[];
+    Object.values(CHAPTERS).forEach(arr=>arr.forEach(ch=>{const p=getChapProgress(ch.id);if(p<50)allCh.push({name:ch.name,prog:p})}));
+    allCh.sort((a,b)=>a.prog-b.prog);
+    if(!allCh.length){ww.innerHTML='<div style="color:var(--txt3);font-size:12px;font-family:var(--fm);padding:8px 0">Sab chapters theek hain! 🎉</div>';return}
+    ww.innerHTML=allCh.slice(0,6).map(c=>`<div class="pbar-row"><span class="pbar-label" style="font-size:9px">${c.name.split(' ')[0]}</span><div class="pbar-track"><div class="pbar-fill" style="width:${c.prog||2}%;background:var(--ar)"></div></div><span class="pbar-val" style="color:var(--ar)">${c.prog}%</span></div>`).join('');
+  }
+}
+
+// ─── POMODORO TIMER ──────────────────────────
+function updateFace(){
+  const f=ge('timer-face');if(!f)return;
+  f.textContent=String(Math.floor(ST.timerSecs/60)).padStart(2,'0')+':'+String(ST.timerSecs%60).padStart(2,'0');
+  f.className='timer-face'+(ST.timerSecs<300?' warn':'');
+}
+window.startTimer=()=>{if(ST.timerRunning)return;ST.timerRunning=true;ST.timerInt=setInterval(()=>{if(ST.timerSecs<=0){clearInterval(ST.timerInt);ST.timerRunning=false;ST.timerSecs=25*60;updateFace();alert('⏰ Pomodoro complete! 5 min break le!');return}ST.timerSecs--;updateFace();},1000)}
+window.pauseTimer=()=>{clearInterval(ST.timerInt);ST.timerRunning=false}
+window.resetTimer=(m)=>{pauseTimer();ST.timerSecs=(m||25)*60;updateFace()}
+
+// ─── FAB ─────────────────────────────────────
+window.fabAct=()=>{
+  const p=ST.curPage;
+  if(p==='more'){
+    const sp=ST.curSubPage;
+    if(sp==='backlog')openModal('bl-modal');
+    else if(sp==='formulas')openModal('form-modal');
+    else if(sp==='notes')openModal('note-modal');
+    else if(sp==='revision')openModal('rev-modal');
+    else if(sp==='mocks')openModal('mock-modal');
+  }
+}
+
+// ─── MODALS ───────────────────────────────────
+function openModal(id){ge(id).classList.add('on')}
+function closeModal(id){ge(id).classList.remove('on')}
+function overlayClose(e,id){if(e.target===ge(id))closeModal(id)}
+window.openModal=openModal;window.closeModal=closeModal;window.overlayClose=overlayClose;
+
+// ══════════════════════════════════════════════
+//   TEST ENGINE FUNCTIONS
+// ══════════════════════════════════════════════
+
+// ─── TEST HOME ────────────────────────────────
+function renderTestHome(){
+  ge('ths-tests').textContent=attempts.length;
+  ge('ths-qs').textContent=bank.length;
+  ge('ths-badge').textContent=attempts.length+' tests';
+  if(attempts.length){
+    const scores=attempts.map(a=>a.score);
+    const best=Math.max(...scores);
+    const avg=Math.round(attempts.reduce((s,a)=>s+(a.correct/(a.total||1)*100),0)/attempts.length);
+    ge('ths-best').textContent=best;
+    ge('ths-avg').textContent=avg+'%';
+  }
+  const ra=ge('ths-recent');
+  if(!attempts.length){ra.innerHTML='<div class="empty"><span class="empty-icon">🎯</span><span class="empty-text">Abhi tak koi test nahi diya.<br>START TEST dabao!</span></div>';return}
+  const recent=[...attempts].reverse().slice(0,4);
+  ra.innerHTML=recent.map(a=>{
+    const pct=Math.round(a.correct/(a.total||1)*100);
+    const col=pct>=70?'var(--ag)':pct>=50?'var(--ay)':'var(--ar)';
+    return`<div class="attempt-item" onclick="viewAttempt('${a.id}')">
+      <div class="att-score" style="color:${col}">${a.score}</div>
+      <div class="att-info"><div class="att-name">${a.testName}</div><div class="att-meta">${a.date} · ${a.correct}✓ ${a.wrong}✗ · ${pct}%</div></div>
+      <div style="font-size:18px;color:var(--txt3)">›</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── SHOW TEST SETUP ──────────────────────────
+// ─── TEST SETUP MODE ─────────────────────────
+let setupJsonQ = [];
+let setupJsonTimerMins = 30;
+let activeTestMode = 'json'; // 'json' | 'bank'
+
+function switchTestMode(m) {
+  activeTestMode = m;
+  ge('tmode-json-body').style.display = m === 'json' ? 'block' : 'none';
+  ge('tmode-bank-body').style.display = m === 'bank' ? 'block' : 'none';
+  ge('tmode-json').style.borderColor = m === 'json' ? 'var(--ap)' : 'var(--b2)';
+  ge('tmode-json').style.color       = m === 'json' ? 'var(--ap)' : 'var(--txt)';
+  ge('tmode-bank').style.borderColor = m === 'bank' ? 'var(--ap)' : 'var(--b2)';
+  ge('tmode-bank').style.color       = m === 'bank' ? 'var(--ap)' : 'var(--txt)';
+}
+window.switchTestMode = switchTestMode;
+
+window.clearSetupJson = () => {
+  ge('setup-json-inp').value = '';
+  setupJsonQ = [];
+  ge('setup-json-status').style.display = 'none';
+  ge('setup-json-count').textContent = '';
+  const btn = ge('json-start-btn');
+  btn.style.opacity = '.4'; btn.style.pointerEvents = 'none';
+};
+
+window.setupJsonPreview = () => {
+  const raw = ge('setup-json-inp').value.trim();
+  const statusEl = ge('setup-json-status');
+  const btn = ge('json-start-btn');
+  const countEl = ge('setup-json-count');
+  setupJsonQ = [];
+  btn.style.opacity = '.4'; btn.style.pointerEvents = 'none';
+  countEl.textContent = '';
+  if (!raw) { statusEl.style.display = 'none'; return; }
+  const subj = ge('jt-subj')?.value || 'p';
+  const chapter = ge('jt-chapter')?.value.trim() || 'General';
+  try {
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) throw new Error('JSON ek array hona chahiye [...]');
+    const valid = [], errors = [];
+    arr.forEach((q, i) => {
+      const n = i + 1, text = q.q || q.text;
+      if (!text) { errors.push(`Q${n}: "q" missing`); return; }
+      let opts, correct;
+      if (q.options && typeof q.options === 'object' && !Array.isArray(q.options)) {
+        opts = [q.options['1'], q.options['2'], q.options['3'], q.options['4']];
+        correct = parseInt(q.answer || q.ans) - 1;
+      } else {
+        opts = [q.a||q.optA, q.b||q.optB, q.c||q.optC, q.d||q.optD];
+        correct = q.ans !== undefined ? parseInt(q.ans) : (q.correct !== undefined ? parseInt(q.correct) : -1);
+      }
+      if (!opts[0]||!opts[1]||!opts[2]||!opts[3]) { errors.push(`Q${n}: options missing`); return; }
+      if (correct < 0 || correct > 3) { errors.push(`Q${n}: answer 1-4 hona chahiye`); return; }
+      valid.push({ id: uid(), subj, chapter, text: text.trim(), options: opts, correct,
+        explanation: (q.exp || q.explanation || '').trim() });
+    });
+    if (errors.length) {
+      statusEl.innerHTML = '⚠ ' + errors.slice(0,3).join(' | ') + (errors.length > 3 ? ` +${errors.length-3} aur` : '');
+      statusEl.style.cssText = 'display:block;background:rgba(255,79,109,.1);border:1px solid rgba(255,79,109,.3);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:11px;font-family:var(--fm);color:var(--ar)';
+    }
+    if (valid.length) {
+      setupJsonQ = valid;
+      if (!errors.length) {
+        statusEl.innerHTML = `✅ ${valid.length} questions ready — ${chapter}`;
+        statusEl.style.cssText = 'display:block;background:rgba(0,196,140,.1);border:1px solid rgba(0,196,140,.3);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:12px;font-family:var(--fm);color:var(--ag)';
+      }
+      btn.style.opacity = '1'; btn.style.pointerEvents = 'auto';
+      countEl.textContent = valid.length + ' questions • ' + setupJsonTimerMins + ' min';
+    } else { statusEl.style.display = 'block'; }
+  } catch(err) {
+    statusEl.innerHTML = '❌ JSON error: ' + err.message;
+    statusEl.style.cssText = 'display:block;background:rgba(255,79,109,.1);border:1px solid rgba(255,79,109,.3);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:11px;font-family:var(--fm);color:var(--ar)';
+  }
+};
+
+function selectJTimer(m) {
+  setupJsonTimerMins = m;
+  document.querySelectorAll('[id^="jtopt-"]').forEach(el => el.classList.remove('on'));
+  const el = ge('jtopt-' + m); if (el) el.classList.add('on');
+  if (setupJsonQ.length) ge('setup-json-count').textContent = setupJsonQ.length + ' questions • ' + m + ' min';
+}
+window.selectJTimer = selectJTimer;
+
+window.setJCustomTimer = () => {
+  const v = parseInt(ge('jcustom-timer-inp').value);
+  if (!v || v < 1) return;
+  setupJsonTimerMins = v;
+  document.querySelectorAll('[id^="jtopt-"]').forEach(el => el.classList.remove('on'));
+  if (setupJsonQ.length) ge('setup-json-count').textContent = setupJsonQ.length + ' questions • ' + v + ' min';
+};
+
+window.startJsonTest = () => {
+  if (!setupJsonQ.length) { alert('Pehle valid JSON paste karo!'); return; }
+  const qs = [...setupJsonQ].sort(() => Math.random() - .5);
+  T.qs = qs; T.idx = 0; T.answers = {}; T.marked = {};
+  T.timerSecs = setupJsonTimerMins * 60; T.startTime = Date.now();
+  T.subj = qs[0]?.subj || 'p';
+  T.chapters = [...new Set(qs.map(q => q.chapter))];
+  T.timerMins = setupJsonTimerMins;
+  T.testName = T.chapters.slice(0,2).join(', ') + (T.chapters.length > 2 ? '...' : '');
+  ge('main-header').style.display = 'none';
+  document.querySelector('.bnav').style.display = 'none';
+  document.body.style.paddingBottom = '0';
+  ge('page-testactive').classList.add('on');
+  renderTestQ(); startTestTimer();
+};
+
+function showTestSetup(){
+  testSetup={subj:null,chapters:[],timerMins:30};
+  bankTestSetup={subj:null,chapters:[],timerMins:30};
+  activeTestMode='json';
+  switchTestMode('json');
+  // reset JSON mode
+  ge('setup-json-inp').value='';
+  setupJsonQ=[];
+  ge('setup-json-status').style.display='none';
+  ge('setup-json-count').textContent='';
+  const jsb=ge('json-start-btn');jsb.style.opacity='.4';jsb.style.pointerEvents='none';
+  selectJTimer(30);
+  // reset bank mode UI
+  document.querySelectorAll('.subj-card').forEach(c=>c.className='subj-card');
+  ge('scard-all').className='full-mock-card';
+  const bca=ge('bank-chapter-select');if(bca)bca.innerHTML='<div style="font-size:12px;color:var(--txt3);font-family:var(--fm)">← Pehle subject select karo</div>';
+  const bsp=ge('bstep2-pill');if(bsp)bsp.style.opacity='.4';
+  const bsb=ge('bank-start-btn');if(bsb){bsb.style.opacity='.4';bsb.style.pointerEvents='none';}
+  const bsc=ge('bank-start-count');if(bsc)bsc.textContent='';
+  // show question counts per subject on cards
+  const pC=ge('scard-p-count'),gC=ge('scard-g-count'),rC=ge('scard-r-count');
+  if(pC)pC.textContent=bank.filter(q=>q.subj==='p').length+' Qs';
+  if(gC)gC.textContent=bank.filter(q=>q.subj==='g').length+' Qs';
+  if(rC)rC.textContent=bank.filter(q=>q.subj==='r').length+' Qs';
+  const allC=ge('scard-all-count');if(allC)allC.textContent='Teeno subjects — '+bank.length+' total questions';
+  selectTimer(30);
+  showSubPage2('config');
+}
+window.showTestSetup=showTestSetup;
+
+function selectSubj(s){
+  testSetup.subj=s;testSetup.chapters=[];
+  document.querySelectorAll('.subj-card').forEach(c=>c.className='subj-card');
+  ge('scard-all').className='full-mock-card';
+  if(s==='all')ge('scard-all').className='full-mock-card sel';
+  else{const map={p:'sel-p',g:'sel-g',r:'sel-r'};ge('scard-'+s).className='subj-card '+map[s];}
+  ge('step2-pill').style.opacity='1';
+  if(s==='all'){ge('chapter-select-area').innerHTML='<div style="font-size:12px;color:var(--ag);font-family:var(--fm)">✓ Teeno subjects ke saare chapters included</div>';return}
+  const cl=s==='p'?'p':s==='g'?'g':'r';
+  const chips=CH_NAMES[s].map(ch=>`<div class="ch-chip" id="chip-${ch.replace(/\s/g,'_')}" onclick="toggleChapter('${ch.replace(/'/g,"\\'")}','${cl}',this)">${ch}</div>`).join('');
+  ge('chapter-select-area').innerHTML=`<div style="font-size:11px;color:var(--txt3);font-family:var(--fm);margin-bottom:6px">Chapters select karo (skip karo = saare)</div><div class="chapter-chips">${chips}</div><button class="btn btn-o btn-xs" style="margin-top:10px" onclick="selectAllChapters('${s}')">Select All</button>`;
+}
+window.selectSubj=selectSubj;
+
+function toggleChapter(ch,cl,el){
+  if(testSetup.chapters.includes(ch)){testSetup.chapters=testSetup.chapters.filter(c=>c!==ch);el.classList.remove('on','p','g','r');}
+  else{testSetup.chapters.push(ch);el.classList.add('on',cl);}
+}
+window.toggleChapter=toggleChapter;
+
+function selectAllChapters(s){
+  testSetup.chapters=[...CH_NAMES[s]];
+  const cl=s==='p'?'p':s==='g'?'g':'r';
+  document.querySelectorAll('.ch-chip').forEach(c=>{c.className='ch-chip on '+cl});
+}
+window.selectAllChapters=selectAllChapters;
+
+function selectTimer(m){
+  testSetup.timerMins=m;
+  document.querySelectorAll('.timer-opt').forEach(t=>t.classList.remove('on'));
+  const el=ge('topt-'+m);if(el)el.classList.add('on');
+}
+window.selectTimer=selectTimer;
+
+function setCustomTimer(){
+  const v=parseInt(ge('custom-timer-inp').value);if(!v||v<1)return;
+  testSetup.timerMins=v;document.querySelectorAll('.timer-opt').forEach(t=>t.classList.remove('on'));
+}
+window.setCustomTimer=setCustomTimer;
+
+// ─── START TEST ───────────────────────────────
+function startTest(){
+  if(!testSetup.subj){alert('Subject select karo!');return}
+  let pool=[];
+  if(testSetup.subj==='all'){pool=[...bank];}
+  else{
+    const chapFilter=testSetup.chapters.length>0?testSetup.chapters:CH_NAMES[testSetup.subj];
+    pool=bank.filter(q=>q.subj===testSetup.subj && chapFilter.includes(q.chapter));
+  }
+  if(!pool.length){
+    if(confirm('Is chapter mein koi question nahi hai!\n\nQuestion Bank mein add karo?')){showSubPage2('bank');setTimeout(()=>openAddQ(),300)}
+    return;
+  }
+  pool=pool.sort(()=>Math.random()-.5);
+  T.qs=pool;T.idx=0;T.answers={};T.marked={};
+  T.timerSecs=testSetup.timerMins*60;T.startTime=Date.now();
+  T.subj=testSetup.subj;T.chapters=[...testSetup.chapters];T.timerMins=testSetup.timerMins;
+  const chapStr=testSetup.subj==='all'?'Full Mock':(testSetup.chapters.length?testSetup.chapters.slice(0,2).join(', ')+(testSetup.chapters.length>2?'...':''):'All Chapters');
+  T.testName=SUBJ_NAMES[testSetup.subj]+' — '+chapStr;
+  // show full screen test
+  ge('main-header').style.display='none';
+  document.querySelector('.bnav').style.display='none';
+  document.body.style.paddingBottom='0';
+  ge('page-testactive').classList.add('on');
+  renderTestQ();startTestTimer();
+}
+window.startTest=startTest;
+
+function exitTestScreen(){
+  ge('main-header').style.display='';
+  document.querySelector('.bnav').style.display='';
+  document.body.style.paddingBottom='';
+  ge('page-testactive').classList.remove('on');
+}
+
+// ─── TEST TIMER ───────────────────────────────
+function startTestTimer(){
+  clearInterval(T.timerInt);
+  updateTimerDisplay();
+  T.timerInt=setInterval(()=>{T.timerSecs--;updateTimerDisplay();if(T.timerSecs<=0){clearInterval(T.timerInt);submitTest();}},1000);
+}
+function updateTimerDisplay(){
+  const el=ge('test-timer');if(!el)return;
+  const m=Math.floor(T.timerSecs/60),s=T.timerSecs%60;
+  el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  el.className='test-timer-display'+(T.timerSecs<=300?' danger':T.timerSecs<=600?' warn':'');
+}
+
+// ─── RENDER QUESTION ─────────────────────────
+function renderTestQ(){
+  const q=T.qs[T.idx];const area=ge('test-q-area');
+  const answered=Object.keys(T.answers).length;
+  const cl=SUBJ_COLORS[q.subj]||'var(--ap)';
+  ge('test-prog-label').textContent='Q '+(T.idx+1)+' of '+T.qs.length;
+  ge('test-prog-fill').style.width=(answered/T.qs.length*100)+'%';
+  renderNavDots();
+  const LABS=['A','B','C','D'];const sel=T.answers[T.idx];
+  area.innerHTML=`
+    <div class="test-q-num">QUESTION ${T.idx+1} OF ${T.qs.length}</div>
+    <div class="test-q-badges">
+      <span class="badge" style="background:rgba(79,138,255,.1);color:${cl}">${SUBJ_NAMES[q.subj]||q.subj}</span>
+      <span class="badge y">${q.chapter}</span>
+    </div>
+    <div class="test-q-text">${q.text}</div>
+    ${q.options.map((o,i)=>`<button class="test-opt${sel===i?' selected':''}" onclick="selectAnswer(${i})"><div class="opt-label">${LABS[i]}</div><div class="opt-text">${o}</div></button>`).join('')}
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn btn-y btn-xs" onclick="toggleMark(${T.idx})" style="${T.marked[T.idx]?'border-color:var(--ay);color:var(--ay)':''}">${T.marked[T.idx]?'🔖 Marked':'🔖 Mark for Review'}</button>
+      <button class="btn btn-o btn-xs" onclick="clearAnswer(${T.idx})">✕ Clear</button>
+    </div>`;
+  area.scrollTop=0;
+  ge('test-next-btn').textContent=T.idx===T.qs.length-1?'Finish ✓':'Next →';
+}
+
+function selectAnswer(i){T.answers[T.idx]=i;renderTestQ()}
+function clearAnswer(idx){delete T.answers[idx];renderTestQ()}
+function toggleMark(idx){T.marked[idx]=!T.marked[idx];renderTestQ()}
+window.selectAnswer=selectAnswer;window.clearAnswer=clearAnswer;window.toggleMark=toggleMark;
+
+function nextQ(){if(T.idx<T.qs.length-1){T.idx++;renderTestQ();}else confirmSubmit()}
+window.nextQ=nextQ;
+
+function renderNavDots(){
+  const wrap=ge('test-nav-dots');if(!wrap)return;
+  wrap.innerHTML=T.qs.map((_,i)=>{
+    let cls='q-dot';
+    if(i===T.idx)cls+=' current';
+    else if(T.marked[i])cls+=' marked';
+    else if(T.answers[i]!==undefined)cls+=' answered';
+    return`<div class="${cls}" onclick="jumpToQ(${i})">${i+1}</div>`;
+  }).join('');
+  const cur=wrap.children[T.idx];if(cur)cur.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+}
+function jumpToQ(i){T.idx=i;renderTestQ()}
+window.jumpToQ=jumpToQ;
+
+// ─── SUBMIT TEST ──────────────────────────────
+function confirmSubmit(){
+  const un=T.qs.length-Object.keys(T.answers).length;
+  ge('confirm-msg').textContent=un>0?`${un} questions unattempted hain. Pakka submit karna hai?`:'Sab questions attempt kiye. Submit karo?';
+  ge('confirm-overlay').classList.add('on');
+}
+function closeConfirm(){ge('confirm-overlay').classList.remove('on')}
+window.closeConfirm=closeConfirm;
+
+function submitTest(){
+  closeConfirm();clearInterval(T.timerInt);
+  const timeTaken=Math.round((Date.now()-T.startTime)/1000);
+  let score=0,correct=0,wrong=0,skip=0;
+  const review=T.qs.map((q,i)=>{
+    const ans=T.answers[i];let result='skip';
+    if(ans===undefined)skip++;
+    else if(ans===q.correct){score+=4;correct++;result='correct';}
+    else{score-=1;wrong++;result='wrong';}
+    return{q,ans,result,idx:i};
+  });
+  const attempt={id:uid(),testName:T.testName,date:nowStr(),subj:T.subj,chapters:T.chapters,score,correct,wrong,skip,total:T.qs.length,timerMins:T.timerMins,timeTaken,review,maxScore:T.qs.length*4};
+  attempts.push(attempt);LS.s('jte_attempts',attempts);
+  exitTestScreen();
+  showTestResult(attempt);
+}
+window.submitTest=submitTest;
+
+// ─── SHOW RESULT ─────────────────────────────
+function showTestResult(a){
+  ge('page-testresult').classList.add('on');
+  ge('result-title-hdr').textContent='Test Result';
+  ge('result-sub-hdr').textContent=a.testName;
+  const pct=Math.round(a.correct/a.total*100);
+  const grade=pct>=90?'🏆 Excellent!':pct>=75?'⭐ Very Good':pct>=60?'👍 Good':pct>=45?'📚 Keep Practicing':'💪 Needs More Work';
+  const stars=pct>=90?'⭐⭐⭐':pct>=70?'⭐⭐':pct>=50?'⭐':'';
+  const timeFmt=a.timeTaken>60?Math.floor(a.timeTaken/60)+'m '+a.timeTaken%60+'s':a.timeTaken+'s';
+  let html=`
+  <div class="result-hero">
+    <div class="result-stars">${stars}</div>
+    <div class="result-score-big"><span class="${a.score>=0?'pos':'neg'}">${a.score}</span></div>
+    <div class="result-out-of">out of ${a.maxScore} marks</div>
+    <div class="result-grade" style="margin-top:10px">${grade}</div>
+    <div style="font-size:12px;color:var(--txt3);font-family:var(--fm);margin-top:4px">${a.date} · ${timeFmt}</div>
+  </div>
+  <div style="padding:16px">
+  <div class="result-stat-grid">
+    <div class="rst"><span class="rst-lbl">CORRECT</span><div class="rst-val" style="color:var(--ag)">${a.correct}</div></div>
+    <div class="rst"><span class="rst-lbl">WRONG</span><div class="rst-val" style="color:var(--ar)">${a.wrong}</div></div>
+    <div class="rst"><span class="rst-lbl">SKIPPED</span><div class="rst-val" style="color:var(--ay)">${a.skip}</div></div>
+    <div class="rst"><span class="rst-lbl">ACCURACY</span><div class="rst-val">${pct}%</div></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:16px">
+    <button class="btn btn-v btn-full" onclick="reattemptTest('${a.id}')">🔁 Reattempt</button>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><span class="section-label" style="margin:0">📊 ANSWER REVIEW</span></div>`;
+  a.review.forEach((r,i)=>{
+    const LABS=['A','B','C','D'];
+    const userAns=r.ans!==undefined?LABS[r.ans]:'—';
+    const corrAns=LABS[r.q.correct];
+    html+=`<div class="ans-review-item ${r.result}">
+      <div class="ari-top">
+        <span class="badge ${r.result==='correct'?'g':r.result==='wrong'?'r':'y'}">${r.result==='correct'?'✓ +4':r.result==='wrong'?'✗ −1':'— 0'}</span>
+        <span class="badge y">${r.q.chapter}</span>
+        <span style="font-size:10px;font-family:var(--fm);color:var(--txt3)">Q${i+1}</span>
+      </div>
+      <div class="ari-q">${r.q.text}</div>
+      <div class="ari-ans">
+        <span style="color:var(--txt3)">Your: <span style="color:${r.result==='correct'?'var(--ag)':r.result==='wrong'?'var(--ar)':'var(--ay)'}">${userAns}</span></span>
+        <span style="color:var(--txt3)">Correct: <span style="color:var(--ag)">${corrAns}) ${r.q.options[r.q.correct]}</span></span>
+      </div>
+      ${r.q.explanation?`<div style="margin-top:8px;font-size:11px;color:var(--txt2);background:var(--s3);padding:8px 10px;border-radius:8px;line-height:1.6">💡 ${r.q.explanation}</div>`:''}
+    </div>`;
+  });
+  html+='</div>';
+  ge('result-body').innerHTML=html;
+  ge('result-body').scrollTop=0;
+}
+
+function closeTestResult(){
+  ge('page-testresult').classList.remove('on');
+  showPage('testsetup');
+}
+window.closeTestResult=closeTestResult;
+
+function reattemptTest(id){
+  const a=attempts.find(x=>x.id===id);if(!a)return;
+  T.qs=a.review.map(r=>r.q).sort(()=>Math.random()-.5);
+  T.idx=0;T.answers={};T.marked={};
+  T.timerSecs=a.timerMins*60;T.startTime=Date.now();
+  T.subj=a.subj;T.chapters=a.chapters;T.timerMins=a.timerMins;T.testName=a.testName+' (Reattempt)';
+  ge('page-testresult').classList.remove('on');
+  ge('main-header').style.display='none';
+  document.querySelector('.bnav').style.display='none';
+  document.body.style.paddingBottom='0';
+  ge('page-testactive').classList.add('on');
+  renderTestQ();startTestTimer();
+}
+window.reattemptTest=reattemptTest;
+
+function viewAttempt(id){const a=attempts.find(x=>x.id===id);if(!a)return;showTestResult(a)}
+window.viewAttempt=viewAttempt;
+
+function deleteAttempt(id){
+  if(!confirm('Ye attempt delete karo?'))return;
+  attempts=attempts.filter(x=>x.id!==id);LS.s('jte_attempts',attempts);renderHistory();renderTestHome();
+}
+window.deleteAttempt=deleteAttempt;
+
+// ─── HISTORY ─────────────────────────────────
+function renderHistory(){
+  const body=ge('history-list');if(!body)return;
+  if(!attempts.length){body.innerHTML='<div class="empty"><span class="empty-icon">📊</span><span class="empty-text">Abhi tak koi test nahi diya.</span></div>';return}
+  const sorted=[...attempts].reverse();
+  body.innerHTML=sorted.map(a=>{
+    const pct=Math.round(a.correct/a.total*100);
+    const col=pct>=70?'var(--ag)':pct>=50?'var(--ay)':'var(--ar)';
+    return`<div class="attempt-item" onclick="viewAttempt('${a.id}')">
+      <div class="att-score" style="color:${col}">${a.score}</div>
+      <div class="att-info"><div class="att-name">${a.testName}</div><div class="att-meta">${a.date} · ${a.correct}✓ ${a.wrong}✗ · ${pct}%</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <button class="btn btn-p btn-xs" onclick="event.stopPropagation();reattemptTest('${a.id}')">🔁</button>
+        <button class="btn btn-r btn-xs" onclick="event.stopPropagation();deleteAttempt('${a.id}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── QUESTION BANK ────────────────────────────
+// ─── QUESTION BANK ────────────────────────────
+let bankFilter = 'all';
+let bankChapterFilter = 'all'; // chapter name or 'all'
+
+function renderBank(){
+  const list = ge('bank-list');
+  const statsEl = ge('bank-stats');
+  const chRow = ge('bfilt-chapter-row');
+  if(!list) return;
+
+  // Filter by subject
+  let bySubj = bankFilter === 'all' ? bank : bank.filter(q => q.subj === bankFilter);
+
+  // Build chapter chips for selected subject
+  if(chRow){
+    if(bankFilter === 'all'){
+      chRow.innerHTML = '';
+      bankChapterFilter = 'all';
+    } else {
+      const chapters = [...new Set(bySubj.map(q => q.chapter))].sort();
+      if(chapters.length > 1){
+        chRow.innerHTML = `<div class="ch-chip on ${bankFilter}" id="bcfilt-all" onclick="setBankChapterFilter('all',this)">All Chapters</div>` +
+          chapters.map(ch => `<div class="ch-chip" id="bcfilt-${ch.replace(/\s/g,'_')}" onclick="setBankChapterFilter('${ch.replace(/'/g,"\\'")}',this)">${ch}</div>`).join('');
+      } else { chRow.innerHTML = ''; bankChapterFilter = 'all'; }
+    }
+  }
+
+  // Filter by chapter
+  let items = bankChapterFilter === 'all' ? bySubj : bySubj.filter(q => q.chapter === bankChapterFilter);
+
+  if(statsEl) statsEl.textContent = `${items.length} questions ${bankFilter!=='all'?'· '+{p:'Physics',g:'Chemistry',r:'Maths'}[bankFilter]:'total'}${bankChapterFilter!=='all'?' · '+bankChapterFilter:''}`;
+
+  if(!items.length){
+    list.innerHTML = '<div class="empty"><span class="empty-icon">📚</span><span class="empty-text">Koi question nahi hai.<br>+ Add se question add karo.</span></div>';
+    return;
+  }
+
+  const LABS = ['A','B','C','D'];
+  const SNAMES = {p:'Physics',g:'Chemistry',r:'Maths'};
+
+  // Group by chapter
+  const grouped = {};
+  items.forEach(q => { if(!grouped[q.chapter]) grouped[q.chapter] = []; grouped[q.chapter].push(q); });
+
+  list.innerHTML = Object.entries(grouped).map(([ch, qs]) => `
+    <div style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge ${qs[0].subj}">${SNAMES[qs[0].subj]}</span>
+          <span style="font-size:13px;font-weight:700;color:var(--txt2)">${ch}</span>
+        </div>
+        <span style="font-size:10px;font-family:var(--fm);color:var(--txt3)">${qs.length} Qs</span>
+      </div>
+      ${qs.map(q => `
+        <div class="qbank-item ${q.subj}" style="position:relative;padding-right:40px">
+          <div class="qi-top"><span class="badge y" style="font-size:9px">${q.chapter}</span></div>
+          <div class="qi-text">${q.text.length>130?q.text.slice(0,130)+'...':q.text}</div>
+          <div class="qi-ans">✅ ${LABS[q.correct]}) ${q.options[q.correct]}</div>
+          ${q.addedAt?`<div style="font-size:9px;color:var(--txt3);font-family:var(--fm);margin-top:4px">🕐 ${q.addedAt}</div>`:''}
+          <button onclick="deleteQ('${q.id}')" style="position:absolute;top:10px;right:10px;background:rgba(255,79,109,.15);border:1px solid rgba(255,79,109,.3);color:var(--ar);width:28px;height:28px;border-radius:8px;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer">🗑</button>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+function setBankFilter(f, el){
+  bankFilter = f;
+  bankChapterFilter = 'all';
+  document.querySelectorAll('[id^="bfilt-"]').forEach(c => c.className = 'ch-chip');
+  el.className = 'ch-chip on ' + (f === 'all' ? 'p' : f);
+  renderBank();
+}
+window.setBankFilter = setBankFilter;
+
+function setBankChapterFilter(ch, el){
+  bankChapterFilter = ch;
+  document.querySelectorAll('[id^="bcfilt-"]').forEach(c => { c.className = 'ch-chip'; });
+  el.className = 'ch-chip on ' + bankFilter;
+  renderBank();
+}
+window.setBankChapterFilter = setBankChapterFilter;
+
+function deleteQ(id){
+  if(!confirm('Question delete karo?')) return;
+  bank = bank.filter(q => q.id !== id);
+  LS.s('jte_bank', bank);
+  renderBank();
+  renderTestHome();
+}
+window.deleteQ = deleteQ;
+
+// ─── BANK SE TEST ────────────────────────────
+let bankTestSetup = { subj: null, chapters: [], timerMins: 30 };
+
+function selectBankSubj(s){
+  bankTestSetup.subj = s;
+  bankTestSetup.chapters = [];
+  document.querySelectorAll('.subj-card').forEach(c => c.className = 'subj-card');
+  ge('scard-all').className = 'full-mock-card';
+  if(s === 'all') {
+    ge('scard-all').className = 'full-mock-card sel';
+  } else {
+    const map = {p:'sel-p', g:'sel-g', r:'sel-r'};
+    ge('scard-'+s).className = 'subj-card ' + map[s];
+  }
+
+  const pill = ge('bstep2-pill');
+  const area = ge('bank-chapter-select');
+  const btn  = ge('bank-start-btn');
+  const countEl = ge('bank-start-count');
+
+  if(s === 'all'){
+    if(pill) pill.style.opacity = '1';
+    const total = bank.length;
+    if(area) area.innerHTML = `<div style="font-size:12px;color:var(--ag);font-family:var(--fm);padding:4px 0">✓ Teeno subjects ke saare ${total} questions included</div>`;
+    const n = bank.length;
+    if(n){ btn.style.opacity='1'; btn.style.pointerEvents='auto'; countEl.textContent = n+' questions available'; }
+    else { btn.style.opacity='.4'; btn.style.pointerEvents='none'; countEl.textContent = 'Bank mein koi question nahi!'; }
+    return;
+  }
+
+  // Get chapters in bank for this subject
+  const subjQs = bank.filter(q => q.subj === s);
+  const chapters = [...new Set(subjQs.map(q => q.chapter))].sort();
+  if(pill) pill.style.opacity = '1';
+
+  if(!chapters.length){
+    if(area) area.innerHTML = `<div style="font-size:12px;color:var(--ar);font-family:var(--fm);">❌ Is subject ke koi questions bank mein nahi hain. Pehle add karo.</div>`;
+    btn.style.opacity='.4'; btn.style.pointerEvents='none'; countEl.textContent='';
+    return;
+  }
+
+  const cl = s;
+  if(area) area.innerHTML = `
+    <div style="font-size:11px;color:var(--txt3);font-family:var(--fm);margin-bottom:8px">Chapters choose karo (skip = saare ${subjQs.length} questions)</div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px">
+      ${chapters.map(ch => {
+        const cnt = subjQs.filter(q=>q.chapter===ch).length;
+        return `<div class="ch-chip" id="btest-chip-${ch.replace(/[\s\/]/g,'_')}" onclick="toggleBankChapter('${ch.replace(/'/g,"\\'")}','${cl}',this)">${ch} <span style="font-size:9px;opacity:.7">(${cnt})</span></div>`;
+      }).join('')}
+    </div>
+    <button class="btn btn-o btn-xs" onclick="selectAllBankChapters('${s}')" style="font-size:11px">✓ Sab Select</button>`;
+
+  // update count
+  updateBankTestCount();
+}
+window.selectBankSubj = selectBankSubj;
+
+function toggleBankChapter(ch, cl, el){
+  if(bankTestSetup.chapters.includes(ch)){
+    bankTestSetup.chapters = bankTestSetup.chapters.filter(c => c !== ch);
+    el.className = 'ch-chip';
+  } else {
+    bankTestSetup.chapters.push(ch);
+    el.className = 'ch-chip on ' + cl;
+  }
+  updateBankTestCount();
+}
+window.toggleBankChapter = toggleBankChapter;
+
+function selectAllBankChapters(s){
+  const subjQs = bank.filter(q => q.subj === s);
+  const chapters = [...new Set(subjQs.map(q => q.chapter))];
+  bankTestSetup.chapters = [...chapters];
+  document.querySelectorAll('[id^="btest-chip-"]').forEach(el => { el.className = 'ch-chip on ' + s; });
+  updateBankTestCount();
+}
+window.selectAllBankChapters = selectAllBankChapters;
+
+function updateBankTestCount(){
+  const btn = ge('bank-start-btn');
+  const countEl = ge('bank-start-count');
+  if(!bankTestSetup.subj || bankTestSetup.subj === 'all'){
+    const n = bank.length;
+    if(n){ btn.style.opacity='1'; btn.style.pointerEvents='auto'; countEl.textContent=n+' questions'; }
+    else { btn.style.opacity='.4'; btn.style.pointerEvents='none'; countEl.textContent=''; }
+    return;
+  }
+  const chaps = bankTestSetup.chapters.length
+    ? bankTestSetup.chapters
+    : [...new Set(bank.filter(q=>q.subj===bankTestSetup.subj).map(q=>q.chapter))];
+  const n = bank.filter(q => q.subj===bankTestSetup.subj && chaps.includes(q.chapter)).length;
+  if(n){ btn.style.opacity='1'; btn.style.pointerEvents='auto'; countEl.textContent=n+' questions available'; }
+  else { btn.style.opacity='.4'; btn.style.pointerEvents='none'; countEl.textContent='Ye chapters mein koi question nahi'; }
+}
+
+window.startBankTest = () => {
+  if(!bankTestSetup.subj){ alert('Pehle subject choose karo!'); return; }
+  let pool;
+  if(bankTestSetup.subj === 'all'){
+    pool = [...bank];
+  } else {
+    const chaps = bankTestSetup.chapters.length
+      ? bankTestSetup.chapters
+      : [...new Set(bank.filter(q=>q.subj===bankTestSetup.subj).map(q=>q.chapter))];
+    pool = bank.filter(q => q.subj===bankTestSetup.subj && chaps.includes(q.chapter));
+  }
+  if(!pool.length){ alert('Koi question nahi mila!'); return; }
+  pool = pool.sort(()=>Math.random()-.5);
+  T.qs=pool; T.idx=0; T.answers={}; T.marked={};
+  T.timerSecs=testSetup.timerMins*60; T.startTime=Date.now();
+  T.subj=bankTestSetup.subj; T.chapters=[...new Set(pool.map(q=>q.chapter))];
+  T.timerMins=testSetup.timerMins;
+  T.testName=({p:'Physics',g:'Chemistry',r:'Maths',all:'Full Mock'}[bankTestSetup.subj])
+    +' — '+(bankTestSetup.chapters.length ? bankTestSetup.chapters.slice(0,2).join(', ')+(bankTestSetup.chapters.length>2?'...':'') : 'All Chapters');
+  ge('main-header').style.display='none';
+  document.querySelector('.bnav').style.display='none';
+  document.body.style.paddingBottom='0';
+  ge('page-testactive').classList.add('on');
+  renderTestQ(); startTestTimer();
+};
+
+
+function openAddQ(){bulkQueue=[];updateBulkUI();switchAddTab('manual');openModal('addq-modal')}
+window.openAddQ=openAddQ;
+
+function switchAddTab(t){
+  ge('tab-manual-body').style.display=t==='manual'?'block':'none';
+  ge('tab-bulk-body').style.display=t==='bulk'?'block':'none';
+  ge('tab-ai-body').style.display=t==='ai'?'block':'none';
+  ['manual','bulk','ai'].forEach(id=>{
+    const el=ge('tab-'+id);if(!el)return;
+    el.style.borderColor=t===id?'var(--ap)':'var(--b2)';
+    el.style.color=t===id?'var(--ap)':'var(--txt)';
+  });
+}
+window.switchAddTab=switchAddTab;
+
+// ─── BULK QUEUE ───────────────────────────────
+let bulkQueue=[];
+
+function updateBulkUI(){
+  const n=bulkQueue.length;
+  ge('bulk-counter').textContent=n;
+  ge('bulk-save-count').textContent=n;
+  const btn=ge('bulk-save-btn');
+  if(n>0){btn.style.opacity='1';btn.style.pointerEvents='auto';}
+  else{btn.style.opacity='.4';btn.style.pointerEvents='none';}
+  const preview=ge('bulk-queue-preview');
+  if(!n){preview.innerHTML='';return;}
+  const LABS=['A','B','C','D'];
+  preview.innerHTML=bulkQueue.map((q,i)=>`
+    <div style="display:flex;align-items:center;gap:8px;background:var(--s2);border-radius:8px;padding:8px 10px;margin-bottom:6px;border-left:3px solid var(--ap)">
+      <span style="font-size:11px;font-family:var(--fm);color:var(--ap);flex-shrink:0">Q${i+1}</span>
+      <span style="font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt2)">${q.text.slice(0,60)}${q.text.length>60?'...':''}</span>
+      <span style="font-size:10px;font-family:var(--fm);color:var(--ag);flex-shrink:0">Ans:${LABS[q.correct]}</span>
+      <button onclick="removeBulkQ(${i})" style="background:none;color:var(--txt3);font-size:16px;opacity:.6;flex-shrink:0">×</button>
+    </div>`).join('');
+}
+
+window.addToBulkQueue=()=>{
+  const chapter=ge('bq-chapter').value.trim();
+  const text=ge('bq-text').value.trim();
+  const oa=ge('bq-oa').value.trim(),ob=ge('bq-ob').value.trim();
+  const oc=ge('bq-oc').value.trim(),od=ge('bq-od').value.trim();
+  if(!chapter){alert('Chapter name daalo!');ge('bq-chapter').focus();return;}
+  if(!text||!oa||!ob||!oc||!od){alert('Question aur saare options bhar!');return;}
+  bulkQueue.push({
+    id:uid(),
+    subj:ge('bq-subj').value,
+    chapter,text,
+    options:[oa,ob,oc,od],
+    correct:parseInt(ge('bq-ans').value),
+    explanation:ge('bq-exp').value.trim()
+  });
+  // clear only question fields, keep subject+chapter
+  ['bq-text','bq-oa','bq-ob','bq-oc','bq-od','bq-exp'].forEach(id=>{const e=ge(id);if(e)e.value='';});
+  ge('bq-ans').value='0';
+  updateBulkUI();
+  ge('bq-text').focus();
+}
+
+window.removeBulkQ=(i)=>{bulkQueue.splice(i,1);updateBulkUI();}
+
+window.saveBulkQ=()=>{
+  if(!bulkQueue.length){alert('Queue khaali hai!');return;}
+  const at=nowStr();
+  bulkQueue.forEach(q=>q.addedAt=at);
+  bank.push(...bulkQueue);
+  LS.s('jte_bank',bank);
+  const count=bulkQueue.length;
+  bulkQueue=[];
+  updateBulkUI();
+  closeModal('addq-modal');
+  renderBank();renderTestHome();
+  alert(`✅ ${count} questions bank mein save ho gaye!`);
+}
+
+function saveManualQ(){
+  const text=ge('q-text-inp').value.trim();const oa=ge('q-oa').value.trim();const ob=ge('q-ob').value.trim();
+  const oc=ge('q-oc').value.trim();const od=ge('q-od').value.trim();const chapter=ge('q-chapter').value.trim();
+  if(!text||!oa||!ob||!oc||!od||!chapter){alert('Sab fields bhar!');return}
+  bank.push({id:uid(),subj:ge('q-subj').value,chapter,text,options:[oa,ob,oc,od],correct:parseInt(ge('q-ans').value),explanation:ge('q-exp').value.trim(),addedAt:nowStr()});
+  LS.s('jte_bank',bank);closeModal('addq-modal');
+  ['q-text-inp','q-oa','q-ob','q-oc','q-od','q-exp','q-chapter'].forEach(id=>{const e=ge(id);if(e)e.value=''});
+  renderBank();renderTestHome();alert('✅ Question saved!');
+}
+window.saveManualQ=saveManualQ;
+
+// ─── AI GENERATE ──────────────────────────────
+// ─── JSON IMPORT ─────────────────────────────
+let jsonParsedQ = [];
+
+function toggleJsonPaste(){
+  const area = ge('json-paste-area');
+  area.style.display = area.style.display==='none' ? 'block' : 'none';
+}
+window.toggleJsonPaste = toggleJsonPaste;
+
+function clearJsonPaste(){
+  ge('json-paste-inp').value='';
+  jsonParsedQ=[];
+  ge('json-error').style.display='none';
+  ge('json-preview').style.display='none';
+  const btn=ge('json-import-btn');
+  btn.style.opacity='.4';btn.style.pointerEvents='none';
+  ge('json-import-count').textContent='0';
+}
+window.clearJsonPaste=clearJsonPaste;
+
+function copyJsonTemplate(){
+  const t=`[
+  {
+    "q": "A ball is thrown vertically upward with velocity 20 m/s. Time to reach max height?",
+    "options": { "1": "1 s", "2": "2 s", "3": "3 s", "4": "4 s" },
+    "answer": 2,
+    "exp": "v=u-gt => 0=20-10t => t=2s (optional)"
+  }
+]`;
+  navigator.clipboard.writeText(t).then(()=>alert('✅ Template copy ho gaya!')).catch(()=>alert('Manually copy karo:\n'+t));
+}
+window.copyJsonTemplate = copyJsonTemplate;
+
+function parseAndPreviewJson(raw){
+  const errBox = ge('json-error');
+  const preview = ge('json-preview');
+  const previewList = ge('json-preview-list');
+  const countEl = ge('json-preview-count');
+  const importBtn = ge('json-import-btn');
+  const importCount = ge('json-import-count');
+  errBox.style.display='none'; preview.style.display='none';
+  jsonParsedQ=[];
+  importBtn.style.opacity='.4'; importBtn.style.pointerEvents='none';
+
+  const subj = (ge('ji-subj')?.value || 'p');
+  const chapter = (ge('ji-chapter')?.value.trim() || '');
+
+  try{
+    const arr = JSON.parse(raw);
+    if(!Array.isArray(arr)) throw new Error('JSON ek array hona chahiye: [...]');
+    const errors=[], valid=[];
+    arr.forEach((q,i)=>{
+      const n=i+1;
+      const text = q.q || q.text;
+      if(!text) {errors.push(`Q${n}: "q" field missing`);return;}
+      // New format: options object {1,2,3,4} + answer 1-4
+      let opts, correct;
+      if(q.options && typeof q.options === 'object' && !Array.isArray(q.options)){
+        opts = [q.options['1'],q.options['2'],q.options['3'],q.options['4']];
+        correct = parseInt(q.answer||q.ans) - 1; // 1-4 → 0-3
+      } else {
+        // old format fallback: a,b,c,d + ans 0-3
+        opts = [q.a||q.optA, q.b||q.optB, q.c||q.optC, q.d||q.optD];
+        correct = q.ans!==undefined ? parseInt(q.ans) : (q.correct!==undefined ? parseInt(q.correct) : -1);
+      }
+      if(!opts[0]||!opts[1]||!opts[2]||!opts[3]) {errors.push(`Q${n}: options missing`);return;}
+      if(correct<0||correct>3) {errors.push(`Q${n}: answer must be 1-4`);return;}
+      valid.push({id:uid(), subj, chapter: chapter||'General',
+        text:text.trim(), options:opts, correct,
+        explanation:(q.exp||q.explanation||'').trim(),
+        addedAt: nowStr()});
+    });
+
+    if(errors.length){
+      errBox.innerHTML='<b>⚠ Kuch errors hain:</b><br>'+errors.slice(0,5).join('<br>')+(errors.length>5?`<br>...aur ${errors.length-5} aur`:'');
+      errBox.style.display='block';
+    }
+    if(!valid.length){jsonParsedQ=[];return;}
+    jsonParsedQ=valid;
+
+    const LABS=['1','2','3','4'];
+    previewList.innerHTML=valid.slice(0,5).map(q=>`
+      <div style="background:var(--s2);border-radius:8px;padding:9px 11px;margin-bottom:6px;border-left:3px solid var(--ap)">
+        <div style="font-size:12px;color:var(--txt2)">${q.text.slice(0,90)}${q.text.length>90?'...':''}</div>
+        <div style="font-size:10px;font-family:var(--fm);color:var(--ag);margin-top:3px">✅ ${LABS[q.correct]}) ${q.options[q.correct].slice(0,30)}</div>
+      </div>`).join('')+(valid.length>5?`<div style="font-size:11px;color:var(--txt3);font-family:var(--fm);padding:6px 0">...aur ${valid.length-5} aur questions</div>`:'');
+    countEl.textContent=valid.length+' valid questions';
+    importCount.textContent=valid.length;
+    preview.style.display='block';
+    importBtn.style.opacity='1'; importBtn.style.pointerEvents='auto';
+  }catch(err){
+    errBox.textContent='❌ JSON parse error: '+err.message;
+    errBox.style.display='block';
+  }
+}
+
+window.loadJsonFile=(e)=>{
+  const file=e.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=(ev)=>{ parseAndPreviewJson(ev.target.result); };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+// live parse on paste
+document.addEventListener('DOMContentLoaded',()=>{
+  document.addEventListener('input',(e)=>{
+    if(e.target.id==='json-paste-inp') parseAndPreviewJson(e.target.value.trim());
+  });
+});
+
+window.importJsonQ=()=>{
+  if(!jsonParsedQ.length){alert('Pehle valid JSON daalo!');return;}
+  const at=nowStr();
+  jsonParsedQ.forEach(q=>q.addedAt=at);
+  bank.push(...jsonParsedQ);
+  LS.s('jte_bank',bank);
+  const count=jsonParsedQ.length;
+  jsonParsedQ=[];
+  closeModal('addq-modal');
+  renderBank(); renderTestHome();
+  alert(`✅ ${count} questions successfully bank mein import ho gaye!`);
+}
+
+
+
+// ─── BACKUP & RESTORE ────────────────────────
+window.exportBackup=()=>{
+  const data={
+    version:1,
+    exportedAt:new Date().toISOString(),
+    prepData:{
+      tasks:    LS.g('jee2_tasks',[]),
+      backlog:  LS.g('jee2_backlog',[]),
+      notes:    LS.g('jee2_notes',[]),
+      formulas: LS.g('jee2_formulas',[]),
+      mocks:    LS.g('jee2_mocks',[]),
+      revision: LS.g('jee2_revision',[]),
+      streak:   LS.g('jee2_streak',{days:[],count:0}),
+      scores:   LS.g('jee2_scores',{p:null,c:null,m:null}),
+      chapters: LS.g('jee2_chapters',{}),
+    },
+    testData:{
+      bank:     LS.g('jte_bank',[]),
+      attempts: LS.g('jte_attempts',[]),
+    }
+  };
+  // add custom subtopics
+  const customs={};
+  Object.values(CHAPTERS).forEach(arr=>arr.forEach(ch=>{
+    const c=LS.g('jee2_custom_'+ch.id,null);
+    if(c)customs[ch.id]=c;
+  }));
+  data.customSubtopics=customs;
+
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='JEE_Mission2027_Backup_'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();URL.revokeObjectURL(url);
+}
+
+window.importBackup=(e)=>{
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=(ev)=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!data.version||!data.prepData){alert('❌ Invalid backup file!');return}
+      if(!confirm('Ye restore kar dega aur current data replace ho jayega. Pakka?'))return;
+      const p=data.prepData;
+      if(p.tasks)    LS.s('jee2_tasks',p.tasks);
+      if(p.backlog)  LS.s('jee2_backlog',p.backlog);
+      if(p.notes)    LS.s('jee2_notes',p.notes);
+      if(p.formulas) LS.s('jee2_formulas',p.formulas);
+      if(p.mocks)    LS.s('jee2_mocks',p.mocks);
+      if(p.revision) LS.s('jee2_revision',p.revision);
+      if(p.streak)   LS.s('jee2_streak',p.streak);
+      if(p.scores)   LS.s('jee2_scores',p.scores);
+      if(p.chapters) LS.s('jee2_chapters',p.chapters);
+      const t=data.testData;
+      if(t){
+        if(t.bank)     LS.s('jte_bank',t.bank);
+        if(t.attempts) LS.s('jte_attempts',t.attempts);
+      }
+      if(data.customSubtopics){
+        Object.entries(data.customSubtopics).forEach(([id,subs])=>LS.s('jee2_custom_'+id,subs));
+      }
+      alert('✅ Data restore ho gaya! App reload ho raha hai...');
+      location.reload();
+    }catch(err){alert('❌ File read error: '+err.message);}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+window.exportPDF=()=>{
+  const scores=LS.g('jee2_scores',{p:null,c:null,m:null});
+  const tasks=LS.g('jee2_tasks',[]);
+  const backlog=LS.g('jee2_backlog',[]);
+  const notes=LS.g('jee2_notes',[]);
+  const formulas=LS.g('jee2_formulas',[]);
+  const mocks=LS.g('jee2_mocks',[]);
+  const streak=LS.g('jee2_streak',{days:[],count:0});
+  const chapData=LS.g('jee2_chapters',{});
+  const testAttempts=LS.g('jte_attempts',[]);
+
+  // Compute chapter progress
+  const chapProgress=[];
+  Object.values(CHAPTERS).forEach(arr=>arr.forEach(ch=>{
+    const cd=chapData[ch.id];
+    if(!cd||!cd.subtopics)return;
+    const total=ch.subtopics.length;
+    const done=ch.subtopics.filter(s=>cd.subtopics[s]).length;
+    if(done>0)chapProgress.push({name:ch.name,done,total,pct:Math.round(done/total*100)});
+  }));
+
+  const now=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>AIR Hunter — Backup Report</title>
+  <style>
+    body{font-family:'Segoe UI',sans-serif;background:#fff;color:#111;padding:32px;max-width:800px;margin:0 auto;font-size:14px}
+    h1{font-size:26px;font-weight:900;color:#4f8aff;margin-bottom:2px}
+    .sub{font-size:12px;color:#888;margin-bottom:28px}
+    h2{font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#4f8aff;border-bottom:2px solid #e8ecff;padding-bottom:6px;margin:24px 0 12px}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:8px}
+    .stat{background:#f5f7ff;border-radius:10px;padding:12px 14px;border-left:3px solid #4f8aff}
+    .stat-lbl{font-size:10px;letter-spacing:1px;color:#888;text-transform:uppercase}
+    .stat-val{font-size:22px;font-weight:800;color:#4f8aff;margin-top:2px}
+    table{width:100%;border-collapse:collapse;margin-bottom:8px}
+    th{background:#f5f7ff;font-size:11px;letter-spacing:1px;color:#888;text-transform:uppercase;padding:8px 10px;text-align:left}
+    td{padding:8px 10px;border-bottom:1px solid #f0f0f0;font-size:13px}
+    tr:last-child td{border-bottom:none}
+    .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700}
+    .badge-high{background:#ffe0e6;color:#e03555}
+    .badge-med{background:#fff5cc;color:#b38a00}
+    .badge-low{background:#d4f7ee;color:#008060}
+    .badge-p{background:#e8ecff;color:#4f8aff}
+    .badge-g{background:#d4f7ee;color:#008060}
+    .badge-r{background:#ffe0e6;color:#e03555}
+    .note-box{background:#f9f9ff;border-left:3px solid #4f8aff;padding:10px 12px;margin-bottom:8px;border-radius:0 8px 8px 0}
+    .note-title{font-weight:700;font-size:13px;margin-bottom:3px}
+    .note-body{font-size:12px;color:#555;line-height:1.6}
+    .prog-bar{background:#eee;border-radius:4px;height:6px;width:100%;margin-top:4px}
+    .prog-fill{background:#4f8aff;height:6px;border-radius:4px}
+    @media print{body{padding:16px}}
+  </style></head><body>
+  <h1>🎯 AIR Hunter</h1>
+  <div class="sub">Backup Report · Generated on ${now}</div>
+
+  <h2>📊 Subject Accuracy</h2>
+  <div class="grid">
+    <div class="stat"><div class="stat-lbl">Physics</div><div class="stat-val" style="color:#4f8aff">${scores.p!==null?scores.p+'%':'—'}</div></div>
+    <div class="stat"><div class="stat-lbl">Chemistry</div><div class="stat-val" style="color:#00c48c">${scores.c!==null?scores.c+'%':'—'}</div></div>
+    <div class="stat"><div class="stat-lbl">Maths</div><div class="stat-val" style="color:#ff4f6d">${scores.m!==null?scores.m+'%':'—'}</div></div>
+    <div class="stat"><div class="stat-lbl">Streak</div><div class="stat-val" style="color:#ffb800">${streak.count}🔥</div></div>
+  </div>
+
+  ${chapProgress.length?`<h2>📐 Chapter Progress</h2>
+  <table><thead><tr><th>Chapter</th><th>Progress</th><th>Done</th></tr></thead><tbody>
+  ${chapProgress.map(c=>`<tr><td>${c.name}</td><td><div class="prog-bar"><div class="prog-fill" style="width:${c.pct}%"></div></div><span style="font-size:11px;color:#888">${c.pct}%</span></td><td>${c.done}/${c.total}</td></tr>`).join('')}
+  </tbody></table>`:''}
+
+  ${tasks.length?`<h2>✅ Today's Tasks (${tasks.filter(t=>t.done).length}/${tasks.length} done)</h2>
+  <table><thead><tr><th>Task</th><th>Subject</th><th>Status</th></tr></thead><tbody>
+  ${tasks.map(t=>`<tr><td>${t.name}</td><td>${t.subj}</td><td>${t.done?'✅ Done':'⏳ Pending'}</td></tr>`).join('')}
+  </tbody></table>`:''}
+
+  ${backlog.length?`<h2>🗂 Backlog (${backlog.length} items)</h2>
+  <table><thead><tr><th>Topic</th><th>Subject</th><th>Priority</th></tr></thead><tbody>
+  ${backlog.map(b=>`<tr><td>${b.topic}</td><td>${b.subj}</td><td><span class="badge badge-${b.prio}">${b.prio.toUpperCase()}</span></td></tr>`).join('')}
+  </tbody></table>`:''}
+
+  ${formulas.length?`<h2>∑ Formulas (${formulas.length})</h2>
+  <table><thead><tr><th>Subject</th><th>Name</th><th>Formula</th></tr></thead><tbody>
+  ${formulas.map(f=>`<tr><td><span class="badge badge-${f.subj}">${{p:'Physics',g:'Chemistry',r:'Maths'}[f.subj]}</span></td><td>${f.name}</td><td><b>${f.eq}</b></td></tr>`).join('')}
+  </tbody></table>`:''}
+
+  ${notes.length?`<h2>📋 Notes (${notes.length})</h2>
+  ${notes.map(n=>`<div class="note-box"><div class="note-title">${n.title} <span class="badge badge-${n.subj}" style="margin-left:6px">${{p:'Physics',g:'Chemistry',r:'Maths'}[n.subj]}</span></div><div class="note-body">${n.body||'—'}</div></div>`).join('')}`:''}
+
+  ${mocks.length?`<h2>🎯 Mock Test Scores (${mocks.length})</h2>
+  <table><thead><tr><th>Test</th><th>Date</th><th>Score</th><th>%</th></tr></thead><tbody>
+  ${[...mocks].sort((a,b)=>b.date.localeCompare(a.date)).map(m=>`<tr><td>${m.name}</td><td>${m.date}</td><td>${m.score}/${m.total}</td><td>${Math.round(m.score/m.total*100)}%</td></tr>`).join('')}
+  </tbody></table>`:''}
+
+  ${testAttempts.length?`<h2>📊 Test Engine History (${testAttempts.length} attempts)</h2>
+  <table><thead><tr><th>Test</th><th>Date</th><th>Score</th><th>Correct</th><th>Wrong</th><th>%</th></tr></thead><tbody>
+  ${[...testAttempts].reverse().map(a=>`<tr><td>${a.testName}</td><td>${a.date}</td><td>${a.score}</td><td style="color:#00a876">${a.correct}✓</td><td style="color:#e03555">${a.wrong}✗</td><td>${Math.round(a.correct/a.total*100)}%</td></tr>`).join('')}
+  </tbody></table>`:''}
+
+  <div style="margin-top:32px;font-size:11px;color:#aaa;text-align:center;border-top:1px solid #eee;padding-top:12px">
+    AIR Hunter — Backup generated on ${now} · Keep grinding! 💪
+  </div>
+  </body></html>`;
+
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='JEE_Mission2027_Report_'+new Date().toISOString().split('T')[0]+'.html';
+  a.click();URL.revokeObjectURL(url);
+}
+
+
+// ─── QUICK TEST ──────────────────────────────
+let qtParsedQ = [];
+let qtTimerMins = 30;
+
+window.copyQtTemplate = () => {
+  const t = `[
+  {
+    "q": "A body starts from rest with acceleration 2 m/s². Distance in 5s?",
+    "options": { "1": "10 m", "2": "20 m", "3": "25 m", "4": "50 m" },
+    "answer": 3
+  }
+]`;
+  navigator.clipboard.writeText(t)
+    .then(() => alert('✅ Template copy ho gaya!'))
+    .catch(() => alert('Manually copy karo:\n' + t));
+};
+
+window.clearQtJson = () => {
+  ge('qt-json-inp').value = '';
+  qtParsedQ = [];
+  ge('qt-status').style.display = 'none';
+  const btn = ge('qt-start-btn');
+  btn.style.opacity = '.4'; btn.style.pointerEvents = 'none';
+  ge('qt-q-count').textContent = '';
+};
+
+window.qtJsonPreview = () => {
+  const raw = ge('qt-json-inp').value.trim();
+  const statusEl = ge('qt-status');
+  const btn = ge('qt-start-btn');
+  const countEl = ge('qt-q-count');
+  qtParsedQ = [];
+  btn.style.opacity = '.4'; btn.style.pointerEvents = 'none';
+  countEl.textContent = '';
+  if (!raw) { statusEl.style.display = 'none'; return; }
+  try {
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) throw new Error('JSON ek array hona chahiye: [...]');
+    const valid = []; const errors = [];
+    arr.forEach((q, i) => {
+      const n = i + 1;
+      const text = q.q || q.text;
+      if (!text)    { errors.push(`Q${n}: "q" field missing`); return; }
+      if (!q.chapter) { errors.push(`Q${n}: "chapter" missing`); return; }
+      if (!['p','g','r'].includes(q.subj)) { errors.push(`Q${n}: subj must be "p","g","r"`); return; }
+      const a = q.a||q.optA, b = q.b||q.optB, c = q.c||q.optC, d = q.d||q.optD;
+      if (!a||!b||!c||!d) { errors.push(`Q${n}: options a,b,c,d missing`); return; }
+      const ans = q.ans !== undefined ? parseInt(q.ans) : (q.correct !== undefined ? parseInt(q.correct) : -1);
+      if (ans < 0 || ans > 3) { errors.push(`Q${n}: "ans" 0-3 hona chahiye`); return; }
+      valid.push({ id: uid(), subj: q.subj, chapter: q.chapter.trim(),
+        text: text.trim(), options: [a,b,c,d], correct: ans,
+        explanation: (q.exp || q.explanation || '').trim() });
+    });
+    if (errors.length) {
+      statusEl.innerHTML = '<b>⚠ Kuch errors:</b> ' + errors.slice(0,3).join(' | ') + (errors.length > 3 ? ` +${errors.length-3} aur` : '');
+      statusEl.style.cssText = 'display:block;background:rgba(255,79,109,.1);border:1px solid rgba(255,79,109,.3);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:11px;font-family:var(--fm);color:var(--ar)';
+    }
+    if (valid.length) {
+      qtParsedQ = valid;
+      if (!errors.length) {
+        statusEl.innerHTML = `✅ ${valid.length} questions ready — ab test shuru karo!`;
+        statusEl.style.cssText = 'display:block;background:rgba(0,196,140,.1);border:1px solid rgba(0,196,140,.3);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:12px;font-family:var(--fm);color:var(--ag)';
+      }
+      btn.style.opacity = '1'; btn.style.pointerEvents = 'auto';
+      countEl.textContent = valid.length + ' questions • ' + qtTimerMins + ' min timer';
+    } else {
+      statusEl.style.display = 'block';
+    }
+  } catch(err) {
+    statusEl.innerHTML = '❌ JSON error: ' + err.message;
+    statusEl.style.cssText = 'display:block;background:rgba(255,79,109,.1);border:1px solid rgba(255,79,109,.3);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:11px;font-family:var(--fm);color:var(--ar)';
+  }
+};
+
+function qtSelectTimer(m) {
+  qtTimerMins = m;
+  document.querySelectorAll('[id^="qtopt-"]').forEach(el => el.classList.remove('on'));
+  const el = ge('qtopt-' + m); if (el) el.classList.add('on');
+  if (qtParsedQ.length) ge('qt-q-count').textContent = qtParsedQ.length + ' questions • ' + m + ' min timer';
+}
+window.qtSelectTimer = qtSelectTimer;
+
+window.qtSetCustomTimer = () => {
+  const v = parseInt(ge('qt-custom-timer').value);
+  if (!v || v < 1) return;
+  qtTimerMins = v;
+  document.querySelectorAll('[id^="qtopt-"]').forEach(el => el.classList.remove('on'));
+  if (qtParsedQ.length) ge('qt-q-count').textContent = qtParsedQ.length + ' questions • ' + v + ' min timer';
+};
+
+window.startQuickTest = () => {
+  if (!qtParsedQ.length) { alert('Pehle valid JSON paste karo!'); return; }
+  // shuffle questions
+  const qs = [...qtParsedQ].sort(() => Math.random() - .5);
+  // reuse existing test engine — just set T directly, don't touch bank
+  T.qs = qs; T.idx = 0; T.answers = {}; T.marked = {};
+  T.timerSecs = qtTimerMins * 60; T.startTime = Date.now();
+  T.subj = qs[0]?.subj || 'p';
+  T.chapters = [...new Set(qs.map(q => q.chapter))];
+  T.timerMins = qtTimerMins;
+  T.testName = '⚡ Quick Test — ' + T.chapters.slice(0,2).join(', ') + (T.chapters.length > 2 ? '...' : '');
+  // hide nav, show full screen test
+  ge('main-header').style.display = 'none';
+  document.querySelector('.bnav').style.display = 'none';
+  document.body.style.paddingBottom = '0';
+  ge('page-testactive').classList.add('on');
+  renderTestQ(); startTestTimer();
+};
+
+window.clearAllData=()=>{
+  if(!confirm('Sab data delete ho jayega. Pakka?'))return;
+  ['jee2_tasks','jee2_backlog','jee2_notes','jee2_formulas','jee2_mocks','jee2_revision','jee2_streak','jee2_scores','jee2_chapters'].forEach(k=>localStorage.removeItem(k));
+  location.reload();
+}
+
+// ─── LOAD CUSTOM SUBTOPICS ───────────────────
+function loadCustomSubtopics(){
+  Object.values(CHAPTERS).forEach(arr=>arr.forEach(ch=>{const custom=LS.g('jee2_custom_'+ch.id,null);if(custom&&Array.isArray(custom))ch.subtopics=custom;}));
+}
+
+// ─── INIT ────────────────────────────────────
+window.addEventListener('DOMContentLoaded',()=>{
+  loadCustomSubtopics();markToday();showPage('home');updateFace();
+});
+</script>
+</body>
+</html>
